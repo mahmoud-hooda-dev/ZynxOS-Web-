@@ -1,0 +1,135 @@
+import React, { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { ZynxLogoEmblem } from './ZynxLogoEmblem';
+
+interface HeroSectionProps {
+  onExploreClick: () => void;
+  onOpenOtaModal: () => void;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onExploreClick,
+  onOpenOtaModal,
+}) => {
+  const parallaxLayerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let currentY = window.scrollY;
+    let targetY = window.scrollY;
+    let rafId = 0;
+
+    const applyTransform = () => {
+      const el = parallaxLayerRef.current;
+      if (el) {
+        const progress = Math.min(Math.max(currentY / 760, 0), 1.3);
+        const glideY = currentY * 0.28;
+        const scale = 1 + progress * 0.14;
+        const opacity = Math.max(0.14, 1 - progress * 0.85);
+        el.style.transform = `translate3d(0, ${glideY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+      }
+
+      if (Math.abs(targetY - currentY) > 0.2) {
+        currentY += (targetY - currentY) * 0.1;
+        rafId = requestAnimationFrame(applyTransform);
+      } else {
+        currentY = targetY;
+        rafId = 0;
+      }
+    };
+
+    const handleScroll = () => {
+      targetY = window.scrollY;
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyTransform);
+      }
+    };
+
+    applyTransform();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <section
+      id="top"
+      className="relative flex min-h-[calc(100dvh-76px)] w-full flex-col items-center justify-center overflow-hidden px-6 pb-20 pt-8 text-center"
+    >
+      {/* Background Smoked-Glass Z Logo with Breathing Scale + 60fps Fluid Scroll Inertia */}
+      <div
+        ref={parallaxLayerRef}
+        aria-hidden="true"
+        style={{ willChange: 'transform, opacity' }}
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <div className="relative flex items-center justify-center">
+          <div className="absolute h-[360px] w-[360px] md:h-[520px] md:w-[520px] rounded-full bg-black/8 dark:bg-transparent blur-3xl" />
+          <div className="animate-zynx-breathe">
+            <ZynxLogoEmblem
+              variant="hero"
+              className="h-[340px] w-[340px] sm:h-[430px] sm:w-[430px] md:h-[540px] md:w-[540px] rounded-full opacity-90 dark:mix-blend-screen"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Centered Foreground Copy & Actions */}
+      <div className="relative z-10 mx-auto flex max-w-[920px] flex-col items-center">
+        <div className="animate-glass-reveal liquid-glass mb-7 inline-flex items-center rounded-full px-4 py-1.5 text-xs font-medium tracking-wide text-[#0E1116] dark:text-[#E5E5EA]">
+          <span>ZynxOS 3.0 · Official Ecosystem &amp; Release Hub</span>
+        </div>
+
+        <h1
+          style={{ fontSize: 'clamp(2.6rem, 6vw, 4.8rem)', letterSpacing: '-0.035em' }}
+          className="animate-glass-reveal-delay-1 font-display font-extrabold leading-[1.04] text-[#0E1116] dark:text-[#F5F5F7] [text-wrap:balance]"
+        >
+          <span>ZynxOS</span>{' '}
+          <span className="font-light text-[#667085] dark:text-white/35" aria-hidden="true">
+            |
+          </span>{' '}
+          <span className="mahmoud-perspective-shimmer inline-block">By Mahmoud</span>
+        </h1>
+
+        <p className="animate-glass-reveal-delay-2 mt-5 max-w-[580px] text-base sm:text-lg leading-relaxed text-[#475467] dark:text-[#B4B4BC]">
+          Pure OLED Liquid Glass software, Rabbit AI across Android and the web, and cryptographically verified system releases in one unified portal.
+        </p>
+
+        <div className="animate-glass-reveal-delay-2 mt-9 flex flex-wrap items-center justify-center gap-3.5">
+          <button
+            type="button"
+            onClick={onExploreClick}
+            className="inline-flex items-center gap-2 rounded-full bg-[#0E1116] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1F242D] active:scale-[0.98] dark:bg-[#F5F5F7] dark:text-[#000000] dark:hover:bg-white transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span>Explore Apps &amp; Releases</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenOtaModal}
+            className="liquid-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[#0E1116] hover:border-black/25 active:scale-[0.98] dark:text-[#F5F5F7] dark:hover:border-white/25 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Check OTA Update</span>
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={onExploreClick}
+        aria-label="Scroll to ZynxOS ecosystem showcase"
+        className="animate-cue-float absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1.5 text-xs font-medium text-[#667085] hover:text-[#0E1116] dark:text-[#8E8E98] dark:hover:text-white transition-colors cursor-pointer"
+      >
+        <span>Scroll</span>
+        <ArrowDown className="h-3.5 w-3.5" />
+      </button>
+    </section>
+  );
+};

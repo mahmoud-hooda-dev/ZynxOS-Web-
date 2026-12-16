@@ -1,0 +1,6 @@
+{
+  "name": "ZynxOS",
+  "description": "ZynxOS official ecosystem, Rabbit AI showcase, verified APK releases, and system news portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
