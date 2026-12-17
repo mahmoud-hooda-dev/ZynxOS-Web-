@@ -43,6 +43,9 @@ export const TopNavigation: React.FC<HeaderProps> = ({
 }) => {
   const { language, t, isTranslating } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navRevealed, setNavRevealed] = useState(
+    () => typeof window !== 'undefined' && window.scrollY > 40
+  );
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,7 +68,14 @@ export const TopNavigation: React.FC<HeaderProps> = ({
       : 'Email Account';
 
   return (
-    <header className="relative z-30 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-4 sm:py-5">
+    <header
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget && e.animationName === 'ios-fall-reveal') {
+          setNavRevealed(true);
+        }
+      }}
+      className={`${navRevealed ? '' : 'animate-ios-fall-nav'} relative z-30 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-4 sm:py-5`}
+    >
       <a
         href="#top"
         className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7] whitespace-nowrap shrink-0"
