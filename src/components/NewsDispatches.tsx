@@ -36,7 +36,11 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
           if (article.isOwnerVerified) {
             return (
               <ScrollReveal key={article.id} delayMs={0} className="md:col-span-2">
-                <LiquidGlassCard elevated className="rounded-[28px] p-6 sm:p-8">
+                <LiquidGlassCard
+                  id="news-owner"
+                  elevated
+                  className="rounded-[28px] p-6 sm:p-8 scroll-mt-24"
+                >
                   {/* Author Signature at Top + Verified by Owner badge */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/8 dark:border-white/10 pb-4">
                     <div className="flex items-center gap-3">

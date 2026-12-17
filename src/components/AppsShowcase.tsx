@@ -118,8 +118,11 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
               app.id === 'rabbit-ai-android' || app.id === 'rabbit-ai-pwa';
 
             return (
-              <ScrollReveal key={app.id} delayMs={index * 60}>
-                <LiquidGlassCard className="rounded-[26px] p-6 sm:p-7 h-full flex flex-col justify-between">
+              <ScrollReveal key={app.id} delayMs={index * 55}>
+                <LiquidGlassCard
+                  id={`app-${app.id}`}
+                  className="rounded-[26px] p-6 sm:p-7 h-full flex flex-col justify-between scroll-mt-24"
+                >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] dark:text-[#8E8E98]">
                       <span>
@@ -137,16 +140,21 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                       <div className="flex items-start gap-3.5 min-w-0">
                         <ZynxLogoEmblem variant="glass" size="sm" className="mt-0.5" />
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
                               {app.name}
                             </h3>
 
                             {app.isVerified ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-cyan-300 whitespace-nowrap shrink-0">
-                                <Check className="h-3 w-3 stroke-[2.5]" />
-                                <span>Verified</span>
-                              </span>
+                              <>
+                                <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-cyan-300 whitespace-nowrap shrink-0">
+                                  <Check className="h-3 w-3 stroke-[2.5]" />
+                                  <span>Verified</span>
+                                </span>
+                                <span className="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-200 whitespace-nowrap shrink-0">
+                                  Beta
+                                </span>
+                              </>
                             ) : (
                               <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300/80 whitespace-nowrap shrink-0">
                                 Unofficial

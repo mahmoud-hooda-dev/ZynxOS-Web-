@@ -1,8 +1,17 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { ChevronDown, LogOut, Moon, Sun, User as UserIcon } from 'lucide-react';
+import {
+  ChevronDown,
+  LogOut,
+  MessageSquare,
+  Moon,
+  Sun,
+  User as UserIcon,
+} from 'lucide-react';
 import { CATEGORY_TABS, CategoryFilter } from '../data/ecosystem';
+import { DisplayMotionProfile } from '../utils/refreshRate';
 import { ZynxLogoEmblem } from './ZynxLogoEmblem';
+import { ZynxSupportChat } from './ZynxSupportChat';
 
 interface HeaderProps {
   user: User | null;
@@ -43,7 +52,6 @@ export const TopNavigation: React.FC<HeaderProps> = ({
 
   return (
     <header className="relative z-30 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-8 px-6 py-5">
-      {/* Zone 1: Single-line ZynxOS wordmark with Liquid Glass logo */}
       <a
         href="#top"
         className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7] whitespace-nowrap shrink-0"
@@ -52,7 +60,6 @@ export const TopNavigation: React.FC<HeaderProps> = ({
         <span>ZynxOS</span>
       </a>
 
-      {/* Zone 2: Concise single-line navigation links */}
       <nav
         aria-label="Primary"
         className="hidden md:flex items-center gap-7 text-sm font-medium text-[#475467] dark:text-[#B4B4BC]"
@@ -87,7 +94,6 @@ export const TopNavigation: React.FC<HeaderProps> = ({
         </button>
       </nav>
 
-      {/* Zone 3: Sleek Liquid Glass Account / Log In / Sign Up Button */}
       <div ref={menuRef} className="relative shrink-0">
         {!authReady ? (
           <div className="liquid-glass h-9 w-28 rounded-full opacity-50" />
@@ -149,7 +155,7 @@ export const TopNavigation: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenAuthModal}
-            className="liquid-glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[#0E1116] hover:border-black/25 active:scale-[0.98] dark:text-[#F5F5F7] dark:hover:border-white/25 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="liquid-glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[#0E1116] hover:border-black/25 active:scale-[0.96] dark:text-[#F5F5F7] dark:hover:border-white/25 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <UserIcon className="h-3.5 w-3.5" />
             <span>Log In / Sign Up</span>
@@ -165,6 +171,10 @@ interface StickyCategoryBarProps {
   onSelectCategory: (cat: CategoryFilter) => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  motionProfile: DisplayMotionProfile;
+  onNavigateSection: (sectionId: string) => void;
+  onNavigateTarget: (target: string) => void;
+  onOpenOtaModal: () => void;
 }
 
 export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
@@ -172,14 +182,124 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
   onSelectCategory,
   isDark,
   onToggleTheme,
+  motionProfile,
+  onNavigateSection,
+  onNavigateTarget,
+  onOpenOtaModal,
 }) => {
+  const pillRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const zynxBtnRef = useRef<HTMLButtonElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOriginRect, setChatOriginRect] = useState<DOMRect | null>(null);
   const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
     left: 0,
     width: 0,
     ready: false,
   });
+
+  // Live damped spring physics state for bouncy touch/pointer & scroll interactions
+  const springRef = useRef({
+    tx: 0,
+    ty: 0,
+    vtx: 0,
+    vty: 0,
+    targetTx: 0,
+    targetTy: 0,
+    sx: 1,
+    sy: 1,
+    vsx: 0,
+    vsy: 0,
+    targetSx: 1,
+    targetSy: 1,
+    isPressed: false,
+    startX: 0,
+    startY: 0,
+    sheenX: 25,
+    sheenY: 0,
+    prismAngle: 118,
+    rafId: 0,
+    lastFrame: 0,
+    prevStep: 0,
+  });
+
+  const kickSpringLoop = useCallback(() => {
+    const s = springRef.current;
+    if (s.rafId || motionProfile.reducedMotion) return;
+    s.prevStep = performance.now();
+
+    const step = (now: number) => {
+      if (now - s.lastFrame >= motionProfile.minFrameIntervalMs * 0.9) {
+        const dt = Math.min((now - s.prevStep) / 1000, 0.032);
+        s.prevStep = now;
+        s.lastFrame = now;
+
+        // Underdamped spring constants for juicy, bouncy liquid glass feel
+        const stiffness = 290;
+        const damping = 17;
+
+        const ax = (s.targetTx - s.tx) * stiffness - s.vtx * damping;
+        const ay = (s.targetTy - s.ty) * stiffness - s.vty * damping;
+        s.vtx += ax * dt;
+        s.vty += ay * dt;
+        s.tx += s.vtx * dt;
+        s.ty += s.vty * dt;
+
+        const asx = (s.targetSx - s.sx) * stiffness - s.vsx * damping;
+        const asy = (s.targetSy - s.sy) * stiffness - s.vsy * damping;
+        s.vsx += asx * dt;
+        s.vsy += asy * dt;
+        s.sx += s.vsx * dt;
+        s.sy += s.vsy * dt;
+
+        const el = pillRef.current;
+        if (el) {
+          el.style.setProperty('--pill-tx', `${s.tx.toFixed(2)}px`);
+          el.style.setProperty('--pill-ty', `${s.ty.toFixed(2)}px`);
+          el.style.setProperty('--pill-scale-x', s.sx.toFixed(4));
+          el.style.setProperty('--pill-scale-y', s.sy.toFixed(4));
+          el.style.setProperty('--pill-sheen-pos', `${s.sheenX.toFixed(1)}%`);
+          el.style.setProperty('--pill-sheen-y', `${s.sheenY.toFixed(1)}%`);
+          el.style.setProperty('--pill-prism-angle', `${s.prismAngle.toFixed(1)}deg`);
+        }
+      }
+
+      const settled =
+        !s.isPressed &&
+        Math.abs(s.targetTx - s.tx) < 0.04 &&
+        Math.abs(s.targetTy - s.ty) < 0.04 &&
+        Math.abs(s.vtx) < 0.15 &&
+        Math.abs(s.vty) < 0.15 &&
+        Math.abs(s.targetSx - s.sx) < 0.0008 &&
+        Math.abs(s.targetSy - s.sy) < 0.0008 &&
+        Math.abs(s.vsx) < 0.005 &&
+        Math.abs(s.vsy) < 0.005;
+
+      if (!settled) {
+        s.rafId = requestAnimationFrame(step);
+      } else {
+        s.tx = s.targetTx;
+        s.ty = s.targetTy;
+        s.sx = s.targetSx;
+        s.sy = s.targetSy;
+        s.vtx = 0;
+        s.vty = 0;
+        s.vsx = 0;
+        s.vsy = 0;
+        if (pillRef.current) {
+          pillRef.current.style.setProperty('--pill-tx', `${s.tx.toFixed(2)}px`);
+          pillRef.current.style.setProperty('--pill-ty', `${s.ty.toFixed(2)}px`);
+          pillRef.current.style.setProperty('--pill-scale-x', s.sx.toFixed(4));
+          pillRef.current.style.setProperty('--pill-scale-y', s.sy.toFixed(4));
+        }
+        s.rafId = 0;
+      }
+    };
+
+    s.rafId = requestAnimationFrame(step);
+  }, [motionProfile]);
 
   const measureIndicator = useCallback(() => {
     const activeBtn = btnRefs.current[activeCategory];
@@ -202,14 +322,127 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, [measureIndicator]);
 
+  // Scroll velocity feeds into the pill spring
+  useEffect(() => {
+    if (motionProfile.reducedMotion) return;
+    let lastScrollY = window.scrollY;
+    let resetTimer = 0;
+
+    const onScroll = () => {
+      const scrollY = window.scrollY;
+      const delta = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+
+      const s = springRef.current;
+      const normVel = Math.max(-1, Math.min(1, delta / 40));
+      s.prismAngle = 118 + ((scrollY * 0.14) % 360);
+      if (!s.isPressed) {
+        s.sheenX = 22 + ((scrollY * 0.09) % 62);
+        s.targetTy = normVel * -4.2;
+        s.targetSx = 1 + Math.abs(normVel) * 0.022;
+        s.targetSy = 1 - Math.abs(normVel) * 0.015;
+      }
+      kickSpringLoop();
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        if (!springRef.current.isPressed) {
+          springRef.current.targetTy = 0;
+          springRef.current.targetSx = 1;
+          springRef.current.targetSy = 1;
+          kickSpringLoop();
+        }
+      }, 90);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(resetTimer);
+    };
+  }, [kickSpringLoop, motionProfile.reducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (springRef.current.rafId) {
+        cancelAnimationFrame(springRef.current.rafId);
+      }
+    };
+  }, []);
+
+  const handlePillPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = springRef.current;
+    const rect = pillRef.current?.getBoundingClientRect();
+    s.isPressed = true;
+    s.startX = e.clientX;
+    s.startY = e.clientY;
+    // Tactile squish + elastic widen
+    s.targetSx = 1.028;
+    s.targetSy = 0.945;
+    if (rect) {
+      s.sheenX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      s.sheenY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+    }
+    kickSpringLoop();
+  };
+
+  const handlePillPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = springRef.current;
+    const rect = pillRef.current?.getBoundingClientRect();
+    if (rect) {
+      s.sheenX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      s.sheenY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      s.prismAngle = 100 + s.sheenX * 1.4;
+    }
+    if (s.isPressed) {
+      const dx = e.clientX - s.startX;
+      const dy = e.clientY - s.startY;
+      s.targetTx = Math.max(-14, Math.min(14, dx * 0.22));
+      s.targetTy = Math.max(-10, Math.min(10, dy * 0.24));
+      s.targetSx = 1.032 + Math.min(0.025, Math.abs(dx) * 0.0006);
+      s.targetSy = 0.945;
+    }
+    kickSpringLoop();
+  };
+
+  const handlePillPointerRelease = () => {
+    const s = springRef.current;
+    if (!s.isPressed) return;
+    s.isPressed = false;
+    // Give a small upward/outward bounce impulse on release
+    s.vsx += 0.28;
+    s.vsy += 0.22;
+    s.targetTx = 0;
+    s.targetTy = 0;
+    s.targetSx = 1;
+    s.targetSy = 1;
+    kickSpringLoop();
+  };
+
+  const handleToggleZynxChat = () => {
+    const rect = zynxBtnRef.current?.getBoundingClientRect() || null;
+    setChatOriginRect(rect);
+    setChatOpen((prev) => !prev);
+  };
+
   return (
-    <div className="sticky top-[14px] z-40 mx-auto w-full max-w-[820px] px-4 pointer-events-none">
-      <div className="liquid-glass-elevated pointer-events-auto flex items-center justify-between gap-2 rounded-full p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_50px_rgba(0,0,0,0.75)]">
+    <div className="sticky top-[14px] z-40 mx-auto w-full max-w-[920px] px-4 pointer-events-none">
+      <div
+        ref={pillRef}
+        onPointerDown={handlePillPointerDown}
+        onPointerMove={handlePillPointerMove}
+        onPointerUp={handlePillPointerRelease}
+        onPointerCancel={handlePillPointerRelease}
+        onPointerLeave={() => {
+          if (springRef.current.isPressed) handlePillPointerRelease();
+        }}
+        className="sticky-pill-live pointer-events-auto flex items-center justify-between gap-2 rounded-full p-1.5"
+      >
         <div
           ref={railRef}
           role="tablist"
           aria-label="ZynxOS ecosystem categories"
-          className="relative flex items-center gap-0.5 overflow-x-auto no-scrollbar"
+          className="relative z-10 flex items-center gap-0.5 overflow-x-auto no-scrollbar"
         >
           {indicator.ready && (
             <span
@@ -218,7 +451,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
                 transform: `translate3d(${indicator.left}px, 0, 0)`,
                 width: `${indicator.width}px`,
               }}
-              className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[#0E1116] dark:bg-white/14 border border-black/10 dark:border-white/18 transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[#0E1116] dark:bg-white/15 border border-black/10 dark:border-white/20 transition-[transform,width] duration-380 ease-[cubic-bezier(0.34,1.38,0.64,1)]"
             />
           )}
 
@@ -241,7 +474,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
                     block: 'nearest',
                   });
                 }}
-                className={`relative z-10 px-4 py-2 text-xs font-medium rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                className={`relative z-10 px-3.5 sm:px-4 py-2 text-xs font-medium rounded-full transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.9] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   isActive
                     ? 'text-white dark:text-[#F5F5F7]'
                     : 'text-[#475467] hover:text-[#0E1116] dark:text-[#9E9EA8] dark:hover:text-[#F5F5F7]'
@@ -253,18 +486,49 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
           })}
         </div>
 
-        <div className="h-5 w-px bg-black/10 dark:bg-white/10 shrink-0" aria-hidden="true" />
+        <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+          <div className="h-5 w-px bg-black/10 dark:bg-white/12 shrink-0" aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={isDark ? 'Switch to Light Mist Mode' : 'Switch to Pure OLED Dark Mode'}
-          title={isDark ? 'Switch to Light Mist Mode' : 'Switch to Pure OLED Dark Mode'}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#475467] hover:text-[#0E1116] hover:bg-black/5 dark:text-[#B4B4BC] dark:hover:text-white dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-        </button>
+          {/* Zynx AI Button — morph-expands like opening an app */}
+          <button
+            ref={zynxBtnRef}
+            type="button"
+            onClick={handleToggleZynxChat}
+            aria-expanded={chatOpen}
+            aria-label="Open Zynx AI Customer Support Chat"
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.88] whitespace-nowrap shrink-0 cursor-pointer ${
+              chatOpen
+                ? 'bg-[#0E1116] text-white dark:bg-[#F5F5F7] dark:text-black shadow-lg'
+                : 'border border-black/12 dark:border-white/16 text-[#0E1116] hover:bg-black/5 dark:text-[#F5F5F7] dark:hover:bg-white/10'
+            }`}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Zynx AI</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDark ? 'Switch to Light Mist Mode' : 'Switch to Pure OLED Dark Mode'}
+            title={isDark ? 'Switch to Light Mist Mode' : 'Switch to Pure OLED Dark Mode'}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#475467] hover:text-[#0E1116] hover:bg-black/5 active:scale-[0.88] dark:text-[#B4B4BC] dark:hover:text-white dark:hover:bg-white/10 transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+        </div>
       </div>
+
+      {/* App-open Morphing Zynx AI Customer Support Chat */}
+      {chatOpen && (
+        <ZynxSupportChat
+          originRect={chatOriginRect}
+          getOriginRect={() => zynxBtnRef.current?.getBoundingClientRect() || null}
+          onCloseComplete={() => setChatOpen(false)}
+          onNavigateSection={onNavigateSection}
+          onNavigateTarget={onNavigateTarget}
+          onOpenOtaModal={onOpenOtaModal}
+        />
+      )}
     </div>
   );
 };

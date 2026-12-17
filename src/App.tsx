@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AppsShowcase } from './components/AppsShowcase';
 import { ArchitectureBento } from './components/ArchitectureBento';
@@ -20,11 +20,17 @@ import { ReleasesLedger } from './components/ReleasesLedger';
 import { ZynxLogoEmblem } from './components/ZynxLogoEmblem';
 import {
   CategoryFilter,
+  ECOSYSTEM_APPS,
   EcosystemApp,
   ReleaseLedgerEntry,
   SystemNewsDispatch,
 } from './data/ecosystem';
 import { auth, signOutAccount, testFirestoreConnection } from './firebase';
+import {
+  detectScreenRefreshCap,
+  DisplayMotionProfile,
+  getInitialMotionProfile,
+} from './utils/refreshRate';
 
 export default function App() {
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -33,7 +39,10 @@ export default function App() {
     return saved ? saved === 'dark' : true;
   });
 
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [motionProfile, setMotionProfile] = useState<DisplayMotionProfile>(() =>
+    getInitialMotionProfile()
+  );
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('All');
 
   const [authReady, setAuthReady] = useState(false);
@@ -53,6 +62,11 @@ export default function App() {
     null
   );
 
+  // Auto-detect device screen refresh rate & chip tier (capped at 120 FPS)
+  useEffect(() => {
+    return detectScreenRefreshCap(setMotionProfile);
+  }, []);
+
   // Sync Tailwind v4 .dark class on <html>
   useEffect(() => {
     const root = document.documentElement;
@@ -70,35 +84,53 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Razor-thin top scroll-progress bar
+  // Zero-rerender 120 FPS top scroll-progress bar driven via DOM ref
   useEffect(() => {
     let rafId = 0;
-    const updateProgress = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
+    let lastDraw = 0;
+
+    const updateProgress = (now: number) => {
+      if (now - lastDraw >= motionProfile.minFrameIntervalMs * 0.92) {
+        lastDraw = now;
         const doc = document.documentElement;
         const maxScroll = doc.scrollHeight - window.innerHeight;
         const pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-        setScrollProgress(pct);
-      });
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scale3d(${pct.toFixed(4)}, 1, 1)`;
+        }
+      }
+      rafId = 0;
     };
 
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress);
+    const schedule = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateProgress);
+      }
+    };
+
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [motionProfile]);
 
-  const scrollToSection = (sectionId: string) => {
+  const scrollToSection = useCallback((sectionId: string, block: ScrollLogicalPosition = 'start') => {
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: 'smooth', block });
+      el.classList.remove('zynx-nav-highlight');
+      // Force reflow to restart highlight pulse cleanly
+      void el.offsetWidth;
+      el.classList.add('zynx-nav-highlight');
+      setTimeout(() => {
+        el.classList.remove('zynx-nav-highlight');
+      }, 1700);
     }
-  };
+  }, []);
 
   const handleSelectCategory = (cat: CategoryFilter) => {
     setActiveCategory(cat);
@@ -109,19 +141,78 @@ export default function App() {
     }
   };
 
+  // Direct "take me there" navigation handler invoked by Zynx AI
+  const handleZynxNavigateTarget = useCallback(
+    (target: string) => {
+      if (target === 'modal-ota') {
+        setOtaModalApp(null);
+        return;
+      }
+      if (target === 'modal-auth') {
+        setAuthModalOpen(true);
+        return;
+      }
+      if (target === 'modal-download-rabbit') {
+        const rabbitApp = ECOSYSTEM_APPS.find((a) => a.id === 'rabbit-ai-android');
+        if (rabbitApp) setDownloadTarget({ app: rabbitApp });
+        return;
+      }
+
+      if (target === 'section-showcase') {
+        setActiveCategory('Apps');
+        setTimeout(() => scrollToSection('showcase', 'start'), 60);
+        return;
+      }
+      if (target === 'section-architecture') {
+        setActiveCategory('All');
+        setTimeout(() => scrollToSection('architecture', 'start'), 60);
+        return;
+      }
+      if (target === 'section-releases') {
+        setActiveCategory('APK Releases');
+        setTimeout(() => scrollToSection('releases', 'start'), 60);
+        return;
+      }
+      if (target === 'section-news' || target === 'news-owner') {
+        setActiveCategory('System News');
+        setTimeout(
+          () => scrollToSection(target === 'news-owner' ? 'news-owner' : 'news', target === 'news-owner' ? 'center' : 'start'),
+          70
+        );
+        return;
+      }
+
+      if (target.startsWith('app-')) {
+        const appId = target.replace(/^app-/, '');
+        const matched = ECOSYSTEM_APPS.find((a) => a.id === appId);
+        if (matched) {
+          setActiveCategory(matched.category);
+          setTimeout(() => scrollToSection(target, 'center'), 80);
+          return;
+        }
+      }
+
+      setActiveCategory('All');
+      setTimeout(() => scrollToSection(target, 'center'), 80);
+    },
+    [scrollToSection]
+  );
+
   return (
     <div className="min-h-screen bg-[#ECEEF2] text-[#0E1116] dark:bg-[#000000] dark:text-[#F5F5F7] transition-colors duration-300">
-      {/* Razor-thin top iridescent scroll-progress bar */}
+      {/* Razor-thin top iridescent scroll-progress bar (zero React re-renders) */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none bg-transparent"
       >
         <div
+          ref={progressBarRef}
           style={{
-            transform: `scaleX(${scrollProgress})`,
+            transform: 'scale3d(0, 1, 1)',
             transformOrigin: 'left center',
+            willChange: 'transform',
           }}
-          className="h-full w-full scroll-progress-prism transition-transform duration-75"
+          className="h-full w-full scroll-progress-prism"
         />
       </div>
 
@@ -131,11 +222,12 @@ export default function App() {
         authReady={authReady}
         onOpenAuthModal={() => setAuthModalOpen(true)}
         onSignOut={() => void signOutAccount()}
-        onNavigateSection={scrollToSection}
+        onNavigateSection={(id) => scrollToSection(id, 'start')}
       />
 
       <main>
         <HeroSection
+          motionProfile={motionProfile}
           onExploreClick={() => scrollToSection('showcase')}
           onOpenOtaModal={() => setOtaModalApp(null)}
         />
@@ -145,6 +237,10 @@ export default function App() {
           onSelectCategory={handleSelectCategory}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
+          motionProfile={motionProfile}
+          onNavigateSection={(id) => scrollToSection(id, 'start')}
+          onNavigateTarget={handleZynxNavigateTarget}
+          onOpenOtaModal={() => setOtaModalApp(null)}
         />
 
         <AppsShowcase

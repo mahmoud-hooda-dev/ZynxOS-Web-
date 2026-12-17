@@ -117,10 +117,15 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                             {entry.packageName}
                           </span>
                           {entry.isVerified ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-cyan-300">
-                              <Check className="h-2.5 w-2.5 stroke-[2.5]" />
-                              <span>Verified</span>
-                            </span>
+                            <>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-cyan-300">
+                                <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+                                <span>Verified</span>
+                              </span>
+                              <span className="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-200">
+                                Beta
+                              </span>
+                            </>
                           ) : (
                             <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300/80">
                               Unofficial

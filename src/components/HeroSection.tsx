@@ -1,40 +1,54 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUpRight, RefreshCw } from 'lucide-react';
+import { DisplayMotionProfile } from '../utils/refreshRate';
 import { ZynxLogoEmblem } from './ZynxLogoEmblem';
 
 interface HeroSectionProps {
+  motionProfile: DisplayMotionProfile;
   onExploreClick: () => void;
   onOpenOtaModal: () => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
+  motionProfile,
   onExploreClick,
   onOpenOtaModal,
 }) => {
   const parallaxLayerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (motionProfile.reducedMotion) return;
 
     let currentY = window.scrollY;
     let targetY = window.scrollY;
     let rafId = 0;
+    let lastFrameTime = 0;
+    let prevStepTime = performance.now();
 
-    const applyTransform = () => {
-      const el = parallaxLayerRef.current;
-      if (el) {
-        const progress = Math.min(Math.max(currentY / 760, 0), 1.3);
-        const glideY = currentY * 0.28;
-        const scale = 1 + progress * 0.14;
-        const opacity = Math.max(0.14, 1 - progress * 0.85);
-        el.style.transform = `translate3d(0, ${glideY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-        el.style.opacity = opacity.toFixed(3);
+    const step = (now: number) => {
+      const elapsedSinceDraw = now - lastFrameTime;
+      if (elapsedSinceDraw >= motionProfile.minFrameIntervalMs * 0.92) {
+        const dt = Math.min((now - prevStepTime) / 1000, 0.05);
+        prevStepTime = now;
+        lastFrameTime = now;
+
+        // Frame-rate independent exponential spring damping (identical feel at 60/90/120 FPS)
+        const factor = 1 - Math.exp(-14 * dt);
+        currentY += (targetY - currentY) * factor;
+
+        const el = parallaxLayerRef.current;
+        if (el) {
+          const progress = Math.min(Math.max(currentY / 760, 0), 1.3);
+          const glideY = currentY * 0.28;
+          const scale = 1 + progress * 0.14;
+          const opacity = Math.max(0.14, 1 - progress * 0.85);
+          el.style.transform = `translate3d(0, ${glideY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          el.style.opacity = opacity.toFixed(3);
+        }
       }
 
-      if (Math.abs(targetY - currentY) > 0.2) {
-        currentY += (targetY - currentY) * 0.1;
-        rafId = requestAnimationFrame(applyTransform);
+      if (Math.abs(targetY - currentY) > 0.15) {
+        rafId = requestAnimationFrame(step);
       } else {
         currentY = targetY;
         rafId = 0;
@@ -44,24 +58,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     const handleScroll = () => {
       targetY = window.scrollY;
       if (!rafId) {
-        rafId = requestAnimationFrame(applyTransform);
+        prevStepTime = performance.now();
+        rafId = requestAnimationFrame(step);
       }
     };
 
-    applyTransform();
+    rafId = requestAnimationFrame(step);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [motionProfile]);
 
   return (
     <section
       id="top"
       className="relative flex min-h-[calc(100dvh-76px)] w-full flex-col items-center justify-center overflow-hidden px-6 pb-20 pt-8 text-center"
     >
-      {/* Background Smoked-Glass Z Logo with Breathing Scale + 60fps Fluid Scroll Inertia */}
+      {/* Background Smoked-Glass Z Logo with Breathing Scale + 120 FPS Adaptive Scroll Inertia */}
       <div
         ref={parallaxLayerRef}
         aria-hidden="true"
@@ -80,20 +95,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Centered Foreground Copy & Actions */}
-      <div className="relative z-10 mx-auto flex max-w-[920px] flex-col items-center">
+      <div className="relative z-10 mx-auto flex max-w-[940px] flex-col items-center">
         <div className="animate-glass-reveal liquid-glass mb-7 inline-flex items-center rounded-full px-4 py-1.5 text-xs font-medium tracking-wide text-[#0E1116] dark:text-[#E5E5EA]">
           <span>ZynxOS 3.0 · Official Ecosystem &amp; Release Hub</span>
         </div>
 
         <h1
           style={{ fontSize: 'clamp(2.6rem, 6vw, 4.8rem)', letterSpacing: '-0.035em' }}
-          className="animate-glass-reveal-delay-1 font-display font-extrabold leading-[1.04] text-[#0E1116] dark:text-[#F5F5F7] [text-wrap:balance]"
+          className="animate-glass-reveal-delay-1 font-display font-extrabold leading-[1.16] pb-1 text-[#0E1116] dark:text-[#F5F5F7] [text-wrap:balance]"
         >
           <span>ZynxOS</span>{' '}
           <span className="font-light text-[#667085] dark:text-white/35" aria-hidden="true">
             |
           </span>{' '}
-          <span className="mahmoud-perspective-shimmer inline-block">By Mahmoud</span>
+          <span className="mahmoud-perspective-shimmer">By Mahmoud</span>
         </h1>
 
         <p className="animate-glass-reveal-delay-2 mt-5 max-w-[580px] text-base sm:text-lg leading-relaxed text-[#475467] dark:text-[#B4B4BC]">
