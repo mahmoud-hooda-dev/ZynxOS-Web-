@@ -33,11 +33,13 @@
     --zynx-glass-blur: 14px;
   }
 
-  html {
+  html,
+  body {
     font-family: var(--font-body);
     background-color: var(--zynx-canvas);
     color: var(--zynx-text-primary);
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {

@@ -266,8 +266,8 @@ export default function App() {
       </main>
 
       {/* Quiet Footer with Liquid Glass ZynxOS Logo */}
-      <footer className="mt-16 border-t border-black/8 dark:border-white/9">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="mt-12 sm:mt-16 border-t border-black/8 dark:border-white/9">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 sm:px-6 py-8 sm:py-10 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <ZynxLogoEmblem variant="glass" size="sm" />
             <div>

@@ -19,9 +19,9 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
   }
 
   return (
-    <section id="news" className="mx-auto w-full max-w-[1200px] px-6 py-14">
+    <section id="news" className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14">
       <ScrollReveal>
-        <div className="border-b border-black/8 dark:border-white/9 pb-8">
+        <div className="border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
             Official Bulletins · ZynxOS Engineering
           </p>
@@ -31,7 +31,7 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
         </div>
       </ScrollReveal>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="mt-7 sm:mt-8 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
         {SYSTEM_NEWS.map((article, idx) => {
           if (article.isOwnerVerified) {
             return (
@@ -39,7 +39,7 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
                 <LiquidGlassCard
                   id="news-owner"
                   elevated
-                  className="rounded-[28px] p-6 sm:p-8 scroll-mt-24"
+                  className="rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 scroll-mt-24"
                 >
                   {/* Author Signature at Top + Verified by Owner badge */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/8 dark:border-white/10 pb-4">
@@ -96,7 +96,7 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
 
           return (
             <ScrollReveal key={article.id} delayMs={idx * 60}>
-              <LiquidGlassCard className="rounded-[26px] p-6 sm:p-7 h-full flex flex-col justify-between">
+              <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-7 h-full flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2 text-xs text-[#667085] dark:text-[#8E8E98]">
                     <span>{article.topic}</span>

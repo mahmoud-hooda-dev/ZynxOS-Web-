@@ -149,7 +149,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-spring liquid-glass-elevated w-full max-w-[460px] max-h-[90dvh] overflow-y-auto rounded-[28px] p-6 sm:p-8 shadow-2xl"
+        className="animate-modal-spring liquid-glass-elevated w-full max-w-[460px] max-h-[90dvh] overflow-y-auto rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-black/8 dark:border-white/10 pb-5">
           <div className="flex items-center gap-3.5">

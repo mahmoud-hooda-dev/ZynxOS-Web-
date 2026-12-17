@@ -51,7 +51,7 @@ export const TopNavigation: React.FC<HeaderProps> = ({
       : 'Email Account';
 
   return (
-    <header className="relative z-30 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-8 px-6 py-5">
+    <header className="relative z-30 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-4 sm:py-5">
       <a
         href="#top"
         className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7] whitespace-nowrap shrink-0"
@@ -62,7 +62,7 @@ export const TopNavigation: React.FC<HeaderProps> = ({
 
       <nav
         aria-label="Primary"
-        className="hidden md:flex items-center gap-7 text-sm font-medium text-[#475467] dark:text-[#B4B4BC]"
+        className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#475467] dark:text-[#B4B4BC]"
       >
         <button
           type="button"
@@ -426,7 +426,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
   };
 
   return (
-    <div className="sticky top-[14px] z-40 mx-auto w-full max-w-[920px] px-4 pointer-events-none">
+    <div className="sticky top-[10px] sm:top-[14px] z-40 mx-auto w-full max-w-[920px] px-3 sm:px-4 pointer-events-none">
       <div
         ref={pillRef}
         onPointerDown={handlePillPointerDown}
@@ -436,13 +436,13 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
         onPointerLeave={() => {
           if (springRef.current.isPressed) handlePillPointerRelease();
         }}
-        className="sticky-pill-live pointer-events-auto flex items-center justify-between gap-2 rounded-full p-1.5"
+        className="sticky-pill-live pointer-events-auto flex items-center justify-between gap-1.5 sm:gap-2 rounded-full p-1 sm:p-1.5"
       >
         <div
           ref={railRef}
           role="tablist"
           aria-label="ZynxOS ecosystem categories"
-          className="relative z-10 flex items-center gap-0.5 overflow-x-auto no-scrollbar"
+          className="relative z-10 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar"
         >
           {indicator.ready && (
             <span
@@ -474,7 +474,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
                     block: 'nearest',
                   });
                 }}
-                className={`relative z-10 px-3.5 sm:px-4 py-2 text-xs font-medium rounded-full transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.9] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                className={`relative z-10 px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium rounded-full transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.9] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   isActive
                     ? 'text-white dark:text-[#F5F5F7]'
                     : 'text-[#475467] hover:text-[#0E1116] dark:text-[#9E9EA8] dark:hover:text-[#F5F5F7]'
@@ -486,7 +486,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
           })}
         </div>
 
-        <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+        <div className="relative z-10 flex items-center gap-1 sm:gap-1.5 shrink-0">
           <div className="h-5 w-px bg-black/10 dark:bg-white/12 shrink-0" aria-hidden="true" />
 
           {/* Zynx AI Button — morph-expands like opening an app */}
@@ -496,13 +496,14 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
             onClick={handleToggleZynxChat}
             aria-expanded={chatOpen}
             aria-label="Open Zynx AI Customer Support Chat"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.88] whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-[0.88] whitespace-nowrap shrink-0 cursor-pointer ${
               chatOpen
                 ? 'bg-[#0E1116] text-white dark:bg-[#F5F5F7] dark:text-black shadow-lg'
                 : 'border border-black/12 dark:border-white/16 text-[#0E1116] hover:bg-black/5 dark:text-[#F5F5F7] dark:hover:bg-white/10'
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5" />
+            <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">AI</span>
             <span className="hidden sm:inline">Zynx AI</span>
           </button>
 

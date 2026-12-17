@@ -58,9 +58,9 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
   }
 
   return (
-    <section id="showcase" className="mx-auto w-full max-w-[1200px] px-6 pt-16 pb-12">
+    <section id="showcase" className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-16 pb-10 sm:pb-12">
       <ScrollReveal>
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-black/8 dark:border-white/9 pb-8">
+        <div className="flex flex-col gap-5 sm:gap-6 md:flex-row md:items-end md:justify-between border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <div>
             <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
               Flagship Ecosystem Catalog · ZynxOS 3.0
@@ -73,7 +73,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
           <div
             role="group"
             aria-label="Filter releases by platform"
-            className="liquid-glass inline-flex items-center gap-1 rounded-full p-1 overflow-x-auto no-scrollbar max-w-full"
+            className="liquid-glass inline-flex items-center gap-1 rounded-full p-1 overflow-x-auto no-scrollbar max-w-full self-start md:self-auto"
           >
             {PLATFORM_FILTERS.map((platform) => {
               const selected = platformFilter === platform;
@@ -112,7 +112,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
           </LiquidGlassCard>
         </ScrollReveal>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-7 sm:mt-8 grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
           {filteredApps.map((app, index) => {
             const isRabbitFlagship =
               app.id === 'rabbit-ai-android' || app.id === 'rabbit-ai-pwa';
@@ -121,7 +121,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
               <ScrollReveal key={app.id} delayMs={index * 55}>
                 <LiquidGlassCard
                   id={`app-${app.id}`}
-                  className="rounded-[26px] p-6 sm:p-7 h-full flex flex-col justify-between scroll-mt-24"
+                  className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-7 h-full flex flex-col justify-between scroll-mt-24"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] dark:text-[#8E8E98]">
@@ -200,7 +200,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                     )}
                   </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-black/8 dark:border-white/9 pt-5">
+                  <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-2 sm:gap-2.5 border-t border-black/8 dark:border-white/9 pt-4 sm:pt-5">
                     {app.hasApk &&
                       (app.id === 'rabbit-ai-android' ? (
                         <>
@@ -233,7 +233,17 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                         </button>
                       ))}
 
-                    {app.hasWebPreview && (
+                    {app.webAppUrl ? (
+                      <a
+                        href={app.webAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F242D] active:scale-[0.98] dark:bg-[#F5F5F7] dark:text-[#000000] dark:hover:bg-white transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Launch Web App</span>
+                      </a>
+                    ) : app.hasWebPreview ? (
                       <button
                         type="button"
                         onClick={() => onLaunchWebPreview(app)}
@@ -242,13 +252,13 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                         <ExternalLink className="h-3.5 w-3.5" />
                         <span>Launch Web App</span>
                       </button>
-                    )}
+                    ) : null}
 
                     {app.hasOtaScan && (
                       <button
                         type="button"
                         onClick={() => onCheckOta(app)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-4 py-2 text-xs font-medium text-[#0E1116] hover:bg-black/5 active:scale-[0.98] dark:text-[#F5F5F7] dark:hover:bg-white/10 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3.5 sm:px-4 py-2 text-xs font-medium text-[#0E1116] hover:bg-black/5 active:scale-[0.98] dark:text-[#F5F5F7] dark:hover:bg-white/10 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
                         <span>Check for Updates</span>
@@ -258,7 +268,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                     <button
                       type="button"
                       onClick={() => onViewChangelog(app)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-4 py-2 text-xs font-medium text-[#475467] hover:text-[#0E1116] hover:bg-black/5 active:scale-[0.98] dark:text-[#B4B4BC] dark:hover:text-white dark:hover:bg-white/10 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3.5 sm:px-4 py-2 text-xs font-medium text-[#475467] hover:text-[#0E1116] hover:bg-black/5 active:scale-[0.98] dark:text-[#B4B4BC] dark:hover:text-white dark:hover:bg-white/10 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       <span>View Changelog</span>

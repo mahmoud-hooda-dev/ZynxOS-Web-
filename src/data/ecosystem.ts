@@ -39,6 +39,7 @@ export interface EcosystemApp {
   downloadFilename?: string;
   hasApk: boolean;
   hasWebPreview?: boolean;
+  webAppUrl?: string;
   hasOtaScan?: boolean;
   summary: string;
   highlights: string[];
@@ -204,6 +205,7 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     packageId: 'app.zynxos.rabbit.pwa',
     hasApk: false,
     hasWebPreview: true,
+    webAppUrl: 'https://rabbit-ai-web.vercel.app',
     hasOtaScan: true,
     summary:
       'Zero-store, installable Progressive Web App delivering the full Rabbit AI Liquid Glass surface, neural voice playback, and adaptive workspace across phones, tablets, and desktops.',

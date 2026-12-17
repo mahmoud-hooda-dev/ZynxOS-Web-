@@ -50,7 +50,7 @@ const ModalShell: React.FC<ModalShellProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-spring liquid-glass-elevated w-full max-w-[640px] max-h-[88dvh] overflow-y-auto rounded-[28px] p-6 sm:p-8 shadow-2xl"
+        className="animate-modal-spring liquid-glass-elevated w-full max-w-[640px] max-h-[88dvh] overflow-y-auto rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-black/8 dark:border-white/10 pb-4">
           <div className="flex items-start gap-3.5 min-w-0">
@@ -468,19 +468,19 @@ export const ApkDownloadModal: React.FC<ApkDownloadModalProps> = ({
     >
       <div className="space-y-5">
         <div className="rounded-2xl border border-black/10 dark:border-white/12 p-4 space-y-2.5 text-xs">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-[#667085] dark:text-[#8E8E98]">Archive Filename</span>
-            <span className="font-mono-tabular font-semibold text-[#0E1116] dark:text-[#F5F5F7]">
+            <span className="font-mono-tabular font-semibold text-[#0E1116] dark:text-[#F5F5F7] break-all">
               {filename}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-[#667085] dark:text-[#8E8E98]">Compatibility</span>
             <span className="text-[#0E1116] dark:text-[#F5F5F7]">
               {ledgerEntry?.targetSdk || app.compatibility}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-[#667085] dark:text-[#8E8E98]">Package Size</span>
             <span className="font-mono-tabular text-[#0E1116] dark:text-[#F5F5F7]">
               {size}
@@ -591,12 +591,14 @@ export const WebPreviewModal: React.FC<WebPreviewModalProps> = ({
 
         <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
           <a
-            href="#architecture"
+            href={app.webAppUrl || 'https://rabbit-ai-web.vercel.app'}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#F5F5F7] dark:text-black"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors"
           >
             <Globe className="h-3.5 w-3.5" />
-            <span>Try Live Surface on Page</span>
+            <span>Launch Web App</span>
           </a>
         </div>
       </div>

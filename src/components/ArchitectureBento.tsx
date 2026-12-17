@@ -65,9 +65,9 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
   };
 
   return (
-    <section id="architecture" className="mx-auto w-full max-w-[1200px] px-6 py-14">
+    <section id="architecture" className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14">
       <ScrollReveal>
-        <div className="border-b border-black/8 dark:border-white/9 pb-8">
+        <div className="border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
             ZynxOS 3.0 Architecture · Engineered by Mahmoud
           </p>
@@ -77,9 +77,9 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
         </div>
       </ScrollReveal>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <ScrollReveal delayMs={0} className="lg:col-span-2">
-          <LiquidGlassCard className="rounded-[26px] p-6 sm:p-8 h-full flex flex-col justify-between">
+      <div className="mt-7 sm:mt-8 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ScrollReveal delayMs={0} className="md:col-span-2">
+          <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] dark:text-[#8E8E98]">
                 <span>01. Morphing Rabbit AI Surface</span>
@@ -137,7 +137,7 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
                 </div>
               </form>
 
-              <div className="flex items-center justify-between gap-4 border-t border-black/8 dark:border-white/9 pt-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-t border-black/8 dark:border-white/9 pt-4">
                 <p className="text-xs sm:text-sm text-[#0E1116] dark:text-[#E5E5EA] leading-relaxed">
                   {assistantReply}
                 </p>
@@ -145,7 +145,7 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
                   type="button"
                   onClick={() => speakWithVoice(selectedVoice, assistantReply)}
                   aria-label={`Read response aloud with ${selectedVoice.name}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3 py-1.5 text-xs font-medium text-[#0E1116] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3 py-1.5 text-xs font-medium text-[#0E1116] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
                   <span>{speakingVoice ? 'Speaking...' : 'Read Aloud'}</span>
@@ -178,7 +178,7 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
         </ScrollReveal>
 
         <ScrollReveal delayMs={60}>
-          <LiquidGlassCard className="rounded-[26px] p-6 sm:p-8 h-full flex flex-col justify-between">
+          <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div>
               <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
                 02. True OLED &amp; Light Mist Calibration
@@ -209,7 +209,7 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
         </ScrollReveal>
 
         <ScrollReveal delayMs={120}>
-          <LiquidGlassCard className="rounded-[26px] p-6 sm:p-8 h-full flex flex-col justify-between">
+          <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div>
               <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
                 03. Prismatic Edge Optics
@@ -228,8 +228,8 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
           </LiquidGlassCard>
         </ScrollReveal>
 
-        <ScrollReveal delayMs={180} className="lg:col-span-2">
-          <LiquidGlassCard className="rounded-[26px] p-6 sm:p-8 h-full flex flex-col justify-between">
+        <ScrollReveal delayMs={180} className="md:col-span-2">
+          <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               <div>
                 <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
