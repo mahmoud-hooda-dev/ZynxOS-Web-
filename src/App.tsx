@@ -15,9 +15,11 @@ import {
   TopNavigation,
 } from './components/HeaderAndCategoryBar';
 import { HeroSection } from './components/HeroSection';
+import { LanguageModal } from './components/LanguageModal';
 import { NewsDispatches } from './components/NewsDispatches';
 import { ReleasesLedger } from './components/ReleasesLedger';
 import { ZynxLogoEmblem } from './components/ZynxLogoEmblem';
+import { useI18n } from './i18n/translations';
 import {
   CategoryFilter,
   ECOSYSTEM_APPS,
@@ -38,6 +40,7 @@ import {
 } from './utils/refreshRate';
 
 export default function App() {
+  const { t } = useI18n();
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
     const saved = window.localStorage.getItem('zynxos-theme');
@@ -52,6 +55,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [languageModalOpen, setLanguageModalOpen] = useState(false);
 
   const [otaModalApp, setOtaModalApp] = useState<EcosystemApp | null | undefined>(
     undefined
@@ -176,6 +180,7 @@ export default function App() {
         user={currentUser}
         authReady={authReady}
         onOpenAuthModal={() => setAuthModalOpen(true)}
+        onOpenLanguageModal={() => setLanguageModalOpen(true)}
         onSignOut={() => void signOutAccount()}
         onNavigateSection={(id) => scrollToSection(id, 'start')}
       />
@@ -230,7 +235,7 @@ export default function App() {
                 ZynxOS
               </p>
               <p className="mt-0.5 text-xs text-[#667085] dark:text-[#8E8E98]">
-                © 2026 ZynxOS. Official Ecosystem, Rabbit AI &amp; Release Portal.
+                {t('footerTagline')}
               </p>
             </div>
           </div>
@@ -241,34 +246,38 @@ export default function App() {
               onClick={() => scrollToSection('showcase')}
               className="hover:text-[#0E1116] dark:hover:text-white transition-colors cursor-pointer"
             >
-              Apps
+              {t('catApps')}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('releases')}
               className="hover:text-[#0E1116] dark:hover:text-white transition-colors cursor-pointer"
             >
-              APK Checksums
+              {t('footerApkChecksums')}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('news')}
               className="hover:text-[#0E1116] dark:hover:text-white transition-colors cursor-pointer"
             >
-              System News
+              {t('catSystemNews')}
             </button>
             <button
               type="button"
               onClick={() => setOtaModalApp(null)}
               className="hover:text-[#0E1116] dark:hover:text-white transition-colors cursor-pointer"
             >
-              OTA Checker
+              {t('footerOtaChecker')}
             </button>
           </div>
         </div>
       </footer>
 
       {authModalOpen && <AuthModal onClose={() => setAuthModalOpen(false)} />}
+
+      {languageModalOpen && (
+        <LanguageModal onClose={() => setLanguageModalOpen(false)} />
+      )}
 
       {otaModalApp !== undefined && (
         <OtaCheckerModal

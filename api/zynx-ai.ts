@@ -51,6 +51,8 @@ interface ChatHistoryTurn {
 interface ParsedBody {
   message?: unknown;
   history?: unknown;
+  languageCode?: unknown;
+  languageName?: unknown;
 }
 
 async function readJsonBody(
@@ -104,6 +106,10 @@ export default async function handler(
   const body = await readJsonBody(req);
   const rawMessage = body.message;
   const rawHistory = Array.isArray(body.history) ? body.history : [];
+  const languageCode =
+    typeof body.languageCode === 'string' ? body.languageCode.trim().slice(0, 24) : 'en';
+  const languageName =
+    typeof body.languageName === 'string' ? body.languageName.trim().slice(0, 80) : 'English';
 
   if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
     return sendJson(res, 400, { error: 'Please enter a message for Zynx AI.' });
@@ -143,6 +149,11 @@ export default async function handler(
       content: [{ type: 'text' as const, text: turn.text }],
     }));
 
+    const languageDirective =
+      languageCode && languageCode !== 'en'
+        ? `\n\nACTIVE INTERFACE LANGUAGE: The user currently has the website set to ${languageName} (${languageCode}). Always respond in ${languageName} unless they explicitly write in another language, while keeping [[NAV:...]] tags exact and untranslated.`
+        : '';
+
     const stream = await ai.interactions.create({
       model: 'gemini-3.5-flash-lite',
       input: [
@@ -152,7 +163,7 @@ export default async function handler(
           content: [{ type: 'text', text: cleanMessage }],
         },
       ],
-      system_instruction: ZYNX_AI_SYSTEM_INSTRUCTION,
+      system_instruction: `${ZYNX_AI_SYSTEM_INSTRUCTION}${languageDirective}`,
       generation_config: { thinking_level: 'minimal' },
       stream: true,
       store: false,

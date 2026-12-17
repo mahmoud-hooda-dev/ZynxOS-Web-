@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { useI18n } from '../i18n/translations';
 import { ZynxLogoEmblem } from './ZynxLogoEmblem';
 
 export interface ZynxNavTargetInfo {
@@ -41,19 +42,6 @@ interface ZynxSupportChatProps {
   onOpenOtaModal: () => void;
 }
 
-const INITIAL_MESSAGE: ChatMessage = {
-  id: 'zynx-welcome',
-  role: 'assistant',
-  text: "Hi, I'm Zynx AI. Ask me anything about ZynxOS, Rabbit AI V3.0 Beta, APKs, or just say \"take me there\" to jump straight to any feature.",
-};
-
-const QUICK_PROMPTS = [
-  'Take me to Rabbit AI V3.0',
-  'Verify an APK checksum',
-  'Rabbit Ultra scooter note',
-  'Open OTA Update Checker',
-];
-
 function parseNavDirective(rawText: string): { cleanText: string; navTarget?: string } {
   const navRegex = /\[\[NAV:([a-z0-9-]+)\]\]/i;
   const match = rawText.match(navRegex);
@@ -76,15 +64,27 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
   onNavigateTarget,
   onOpenOtaModal,
 }) => {
+  const { language, t } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
   const scrollEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const isClosingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const welcomeText = t('zynxAiWelcome');
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    { id: 'zynx-welcome', role: 'assistant', text: welcomeText },
+  ]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0].id === 'zynx-welcome'
+        ? [{ id: 'zynx-welcome', role: 'assistant', text: welcomeText }]
+        : prev
+    );
+  }, [welcomeText]);
 
   // App-open morph expansion from exact Zynx AI button rect
   useLayoutEffect(() => {
@@ -232,6 +232,8 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
         body: JSON.stringify({
           message: trimmed,
           history: historyForApi,
+          languageCode: language.code,
+          languageName: language.name,
         }),
       });
 
@@ -422,7 +424,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
               <Sparkles className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-300 shrink-0" />
             </div>
             <p className="text-[11px] text-[#667085] dark:text-[#8E8E98] truncate">
-              ZynxOS Support · Fast Guide &amp; Navigation
+              {t('zynxAiSubtitle')}
             </p>
           </div>
         </div>
@@ -433,7 +435,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
             onClick={() => {
               abortRef.current?.abort();
               setIsSending(false);
-              setMessages([INITIAL_MESSAGE]);
+              setMessages([{ id: 'zynx-welcome', role: 'assistant', text: welcomeText }]);
             }}
             title="Reset conversation"
             aria-label="Reset Zynx AI conversation"
@@ -463,7 +465,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
           }}
           className="rounded-full border border-black/10 dark:border-white/12 px-2.5 py-1 text-[#475467] hover:text-[#0E1116] dark:text-[#B4B4BC] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
         >
-          Apps
+          {t('catApps')}
         </button>
         <button
           type="button"
@@ -473,7 +475,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
           }}
           className="rounded-full border border-black/10 dark:border-white/12 px-2.5 py-1 text-[#475467] hover:text-[#0E1116] dark:text-[#B4B4BC] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
         >
-          APK Ledger
+          {t('zynxChipApkLedger')}
         </button>
         <button
           type="button"
@@ -483,7 +485,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
           }}
           className="rounded-full border border-black/10 dark:border-white/12 px-2.5 py-1 text-[#475467] hover:text-[#0E1116] dark:text-[#B4B4BC] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
         >
-          OTA Checker
+          {t('zynxChipOtaChecker')}
         </button>
         <button
           type="button"
@@ -493,7 +495,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
           }}
           className="rounded-full border border-black/10 dark:border-white/12 px-2.5 py-1 text-[#475467] hover:text-[#0E1116] dark:text-[#B4B4BC] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer active:scale-95 transition-transform"
         >
-          News
+          {t('navNews')}
         </button>
       </div>
 
@@ -525,7 +527,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
                     onClick={() => onNavigateTarget(msg.navTarget!)}
                     className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-700 dark:text-cyan-200 hover:bg-cyan-500/20 transition-colors cursor-pointer"
                   >
-                    <span>Opened: {navLabel}</span>
+                    <span>{t('zynxOpenedPrefix')} {navLabel}</span>
                     <ArrowUpRight className="h-3 w-3" />
                   </button>
                 )}
@@ -549,7 +551,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
       {/* Starter Prompt Chips */}
       {messages.length <= 2 && !isSending && (
         <div className="flex flex-wrap gap-1.5 px-4 pb-2.5">
-          {QUICK_PROMPTS.map((q) => (
+          {[t('zynxQuick1'), t('zynxQuick2'), t('zynxQuick3'), t('zynxQuick4')].map((q) => (
             <button
               key={q}
               type="button"
@@ -572,7 +574,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Zynx AI or say 'take me there'..."
+          placeholder={t('zynxAiPlaceholder')}
           aria-label="Message Zynx AI"
           className="w-full rounded-full border border-black/10 dark:border-white/12 bg-white/75 dark:bg-[#0B0B0D] px-4 py-2 text-xs sm:text-sm text-[#0E1116] placeholder:text-[#667085] dark:text-[#F5F5F7] dark:placeholder:text-[#7C7C85] focus:outline-none"
         />

@@ -16,6 +16,7 @@ import {
   PLATFORM_FILTERS,
   PlatformFilter,
 } from '../data/ecosystem';
+import { useI18n } from '../i18n/translations';
 import { LiquidGlassCard } from './LiquidGlassCard';
 import { ScrollReveal } from './ScrollReveal';
 import { ZynxLogoEmblem } from './ZynxLogoEmblem';
@@ -35,6 +36,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
   onViewChangelog,
   onLaunchWebPreview,
 }) => {
+  const { t } = useI18n();
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>('All Platforms');
 
   const filteredApps = useMemo(() => {
@@ -63,10 +65,10 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
         <div className="flex flex-col gap-5 sm:gap-6 md:flex-row md:items-end md:justify-between border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <div>
             <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
-              Flagship Ecosystem Catalog · ZynxOS 3.0
+              {t('showcaseEyebrow')}
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7] [text-wrap:balance]">
-              Apps, Rabbit AI &amp; Core Releases
+              {t('showcaseTitle')}
             </h2>
           </div>
 
@@ -77,6 +79,12 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
           >
             {PLATFORM_FILTERS.map((platform) => {
               const selected = platformFilter === platform;
+              const label =
+                platform === 'All Platforms'
+                  ? t('platAll')
+                  : platform === 'ZynxOS Core'
+                    ? t('platCore')
+                    : platform;
               return (
                 <button
                   key={platform}
@@ -88,7 +96,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                       : 'text-[#475467] hover:text-[#0E1116] dark:text-[#9E9EA8] dark:hover:text-white'
                   }`}
                 >
-                  {platform}
+                  {label}
                 </button>
               );
             })}
@@ -100,14 +108,14 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
         <ScrollReveal>
           <LiquidGlassCard className="mt-8 rounded-3xl p-10 text-center" interactive={false}>
             <p className="text-sm text-[#475467] dark:text-[#B4B4BC]">
-              No ZynxOS packages match the current category and platform combination.
+              {t('noPackagesMatch')}
             </p>
             <button
               type="button"
               onClick={() => setPlatformFilter('All Platforms')}
               className="mt-4 rounded-full px-4 py-2 text-xs font-semibold bg-[#0E1116] text-white dark:bg-[#F5F5F7] dark:text-black cursor-pointer"
             >
-              Reset Platform Filter
+              {t('resetPlatformFilter')}
             </button>
           </LiquidGlassCard>
         </ScrollReveal>
@@ -149,15 +157,15 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                               <>
                                 <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-cyan-300 whitespace-nowrap shrink-0">
                                   <Check className="h-3 w-3 stroke-[2.5]" />
-                                  <span>Verified</span>
+                                  <span>{t('verifiedBadge')}</span>
                                 </span>
                                 <span className="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-700 dark:text-cyan-200 whitespace-nowrap shrink-0">
-                                  Beta
+                                  {t('betaBadge')}
                                 </span>
                               </>
                             ) : (
                               <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300/80 whitespace-nowrap shrink-0">
-                                Unofficial
+                                {t('unofficialBadge')}
                               </span>
                             )}
                           </div>
@@ -192,7 +200,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
 
                     {app.voices && (
                       <div className="mt-4 text-xs text-[#667085] dark:text-[#8E8E98]">
-                        <span>Gemini Neural Voices: </span>
+                        <span>{t('neuralVoicesLabel')} </span>
                         <span className="font-medium text-[#0E1116] dark:text-[#E5E5EA]">
                           {app.voices.join(' · ')}
                         </span>
@@ -210,7 +218,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                             className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F242D] active:scale-[0.98] dark:bg-[#F5F5F7] dark:text-[#000000] dark:hover:bg-white transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5" />
-                            <span>Download APK</span>
+                            <span>{t('downloadApk')}</span>
                           </a>
 
                           <a
@@ -219,7 +227,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                             className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-4 py-2 text-xs font-semibold text-emerald-700 hover:border-cyan-500/60 active:scale-[0.98] dark:text-cyan-200 dark:hover:border-cyan-400/60 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
-                            <span>Update Now</span>
+                            <span>{t('updateNow')}</span>
                           </a>
                         </>
                       ) : (
@@ -229,7 +237,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                           className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F242D] active:scale-[0.98] dark:bg-[#F5F5F7] dark:text-[#000000] dark:hover:bg-white transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Download className="h-3.5 w-3.5" />
-                          <span>Download APK</span>
+                          <span>{t('downloadApk')}</span>
                         </button>
                       ))}
 
@@ -241,7 +249,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                         className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F242D] active:scale-[0.98] dark:bg-[#F5F5F7] dark:text-[#000000] dark:hover:bg-white transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        <span>Launch Web App</span>
+                        <span>{t('launchWebApp')}</span>
                       </a>
                     ) : app.hasWebPreview ? (
                       <button
@@ -250,7 +258,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                         className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F242D] active:scale-[0.98] dark:bg-[#F5F5F7] dark:text-[#000000] dark:hover:bg-white transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        <span>Launch Web App</span>
+                        <span>{t('launchWebApp')}</span>
                       </button>
                     ) : null}
 
@@ -261,7 +269,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                         className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3.5 sm:px-4 py-2 text-xs font-medium text-[#0E1116] hover:bg-black/5 active:scale-[0.98] dark:text-[#F5F5F7] dark:hover:bg-white/10 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
-                        <span>Check for Updates</span>
+                        <span>{t('checkUpdates')}</span>
                       </button>
                     )}
 
@@ -271,7 +279,7 @@ export const AppsShowcase: React.FC<AppsShowcaseProps> = ({
                       className="inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3.5 sm:px-4 py-2 text-xs font-medium text-[#475467] hover:text-[#0E1116] hover:bg-black/5 active:scale-[0.98] dark:text-[#B4B4BC] dark:hover:text-white dark:hover:bg-white/10 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <FileText className="h-3.5 w-3.5" />
-                      <span>View Changelog</span>
+                      <span>{t('viewChangelog')}</span>
                     </button>
                   </div>
                 </LiquidGlassCard>

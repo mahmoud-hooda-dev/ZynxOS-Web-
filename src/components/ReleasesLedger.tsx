@@ -7,6 +7,7 @@ import {
   RELEASE_LEDGER,
   ReleaseLedgerEntry,
 } from '../data/ecosystem';
+import { useI18n } from '../i18n/translations';
 import { LiquidGlassCard } from './LiquidGlassCard';
 import { ScrollReveal } from './ScrollReveal';
 
@@ -21,6 +22,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
   onDownloadApk,
   onViewChangelog,
 }) => {
+  const { t } = useI18n();
   const [channelFilter, setChannelFilter] = useState<'All' | 'Stable' | 'Release Candidate'>('All');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -57,16 +59,22 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <div>
             <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
-              Signed Distribution · SHA-256 Verified
+              {t('ledgerEyebrow')}
             </p>
             <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
-              APK Releases &amp; Checksum Ledger
+              {t('ledgerTitle')}
             </h2>
           </div>
 
           <div className="liquid-glass inline-flex items-center gap-1 rounded-full p-1 self-start sm:self-auto max-w-full overflow-x-auto no-scrollbar">
             {(['All', 'Stable', 'Release Candidate'] as const).map((channel) => {
               const selected = channelFilter === channel;
+              const channelLabel =
+                channel === 'All'
+                  ? t('channelAll')
+                  : channel === 'Stable'
+                    ? t('channelStable')
+                    : t('channelRc');
               return (
                 <button
                   key={channel}
@@ -78,7 +86,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                       : 'text-[#475467] hover:text-[#0E1116] dark:text-[#9E9EA8] dark:hover:text-white'
                   }`}
                 >
-                  {channel}
+                  {channelLabel}
                 </button>
               );
             })}
@@ -105,15 +113,15 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                       <>
                         <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-cyan-300">
                           <Check className="h-2.5 w-2.5 stroke-[2.5]" />
-                          <span>Verified</span>
+                          <span>{t('verifiedBadge')}</span>
                         </span>
                         <span className="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-200">
-                          Beta
+                          {t('betaBadge')}
                         </span>
                       </>
                     ) : (
                       <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300/80">
-                        Unofficial
+                        {t('unofficialBadge')}
                       </span>
                     )}
                   </div>
@@ -126,7 +134,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                 <div className="mt-3 grid grid-cols-2 gap-2 border-y border-black/6 dark:border-white/8 py-2.5 text-xs">
                   <div>
                     <span className="block text-[10px] uppercase tracking-wider text-[#667085] dark:text-[#8E8E98]">
-                      Target
+                      {t('labelTarget')}
                     </span>
                     <span className="text-[#0E1116] dark:text-[#E5E5EA] font-medium">
                       {entry.targetSdk}
@@ -134,7 +142,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                   </div>
                   <div>
                     <span className="block text-[10px] uppercase tracking-wider text-[#667085] dark:text-[#8E8E98]">
-                      Package · Date
+                      {t('labelPackageDate')}
                     </span>
                     <span className="font-mono-tabular text-[#0E1116] dark:text-[#E5E5EA]">
                       {entry.size} · {entry.date}
@@ -165,7 +173,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                       className="inline-flex items-center gap-1 rounded-full border border-black/15 dark:border-white/15 px-3 py-1.5 text-xs font-medium text-[#475467] hover:text-[#0E1116] dark:text-[#B4B4BC] dark:hover:text-white transition-colors cursor-pointer"
                     >
                       <FileText className="h-3 w-3" />
-                      <span>Notes</span>
+                      <span>{t('notesBtn')}</span>
                     </button>
 
                     {entry.id === 'rel-rabbit-30' ? (
@@ -175,7 +183,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                         className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
                       >
                         <Download className="h-3 w-3" />
-                        <span>APK</span>
+                        <span>{t('apkBtn')}</span>
                       </a>
                     ) : (
                       <button
@@ -184,7 +192,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                         className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
                       >
                         <Download className="h-3 w-3" />
-                        <span>APK</span>
+                        <span>{t('apkBtn')}</span>
                       </button>
                     )}
                   </div>
@@ -202,12 +210,12 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-black/8 dark:border-white/9 text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
-                  <th className="py-4 pl-5 pr-3 lg:pl-6 lg:pr-4 whitespace-nowrap">Package</th>
-                  <th className="py-4 px-3 lg:px-4 whitespace-nowrap">Version &amp; Build</th>
-                  <th className="hidden lg:table-cell py-4 px-4 whitespace-nowrap">Compatibility</th>
-                  <th className="py-4 px-3 lg:px-4 whitespace-nowrap">Size</th>
+                  <th className="py-4 pl-5 pr-3 lg:pl-6 lg:pr-4 whitespace-nowrap">{t('colPackage')}</th>
+                  <th className="py-4 px-3 lg:px-4 whitespace-nowrap">{t('colVersionBuild')}</th>
+                  <th className="hidden lg:table-cell py-4 px-4 whitespace-nowrap">{t('colCompatibility')}</th>
+                  <th className="py-4 px-3 lg:px-4 whitespace-nowrap">{t('colSize')}</th>
                   <th className="py-4 px-3 lg:px-4 whitespace-nowrap">SHA-256</th>
-                  <th className="py-4 pl-3 pr-5 lg:pl-4 lg:pr-6 text-right whitespace-nowrap">Actions</th>
+                  <th className="py-4 pl-3 pr-5 lg:pl-4 lg:pr-6 text-right whitespace-nowrap">{t('colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/6 dark:divide-white/8 text-sm">
@@ -230,15 +238,15 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                             <>
                               <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-cyan-300 whitespace-nowrap">
                                 <Check className="h-2.5 w-2.5 stroke-[2.5]" />
-                                <span>Verified</span>
+                                <span>{t('verifiedBadge')}</span>
                               </span>
                               <span className="inline-flex items-center rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-200 whitespace-nowrap">
-                                Beta
+                                {t('betaBadge')}
                               </span>
                             </>
                           ) : (
                             <span className="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300/80 whitespace-nowrap">
-                              Unofficial
+                              {t('unofficialBadge')}
                             </span>
                           )}
                         </div>
@@ -290,7 +298,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                             className="inline-flex items-center gap-1 rounded-full border border-black/15 dark:border-white/15 px-3 py-1.5 text-xs font-medium text-[#475467] hover:text-[#0E1116] dark:text-[#B4B4BC] dark:hover:text-white transition-colors cursor-pointer"
                           >
                             <FileText className="h-3 w-3" />
-                            <span>Notes</span>
+                            <span>{t('notesBtn')}</span>
                           </button>
 
                           {entry.id === 'rel-rabbit-30' ? (
@@ -300,7 +308,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                               className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
                             >
                               <Download className="h-3 w-3" />
-                              <span>APK</span>
+                              <span>{t('apkBtn')}</span>
                             </a>
                           ) : (
                             <button
@@ -309,7 +317,7 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                               className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
                             >
                               <Download className="h-3 w-3" />
-                              <span>APK</span>
+                              <span>{t('apkBtn')}</span>
                             </button>
                           )}
                         </div>

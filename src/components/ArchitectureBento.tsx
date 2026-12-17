@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mic, Send, Volume2 } from 'lucide-react';
 import { CategoryFilter, NEURAL_VOICES } from '../data/ecosystem';
+import { useI18n } from '../i18n/translations';
 import { LiquidGlassCard } from './LiquidGlassCard';
 import { ScrollReveal } from './ScrollReveal';
 
@@ -9,6 +10,7 @@ interface ArchitectureBentoProps {
 }
 
 export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCategory }) => {
+  const { t } = useI18n();
   const [selectedVoice, setSelectedVoice] = useState<(typeof NEURAL_VOICES)[number]>(
     NEURAL_VOICES[0]
   );
@@ -69,10 +71,10 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
       <ScrollReveal>
         <div className="border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
-            ZynxOS 3.0 Architecture · Engineered by Mahmoud
+            {t('archEyebrow')}
           </p>
           <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7] [text-wrap:balance]">
-            Liquid Glass Optics &amp; Rabbit AI Surface
+            {t('archTitle')}
           </h2>
         </div>
       </ScrollReveal>
@@ -82,16 +84,16 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
           <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] dark:text-[#8E8E98]">
-                <span>01. Morphing Rabbit AI Surface</span>
+                <span>{t('archCard1Sub')}</span>
                 <span className="font-mono-tabular">Aoede · Zephyr · Puck · Charon</span>
               </div>
 
               <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
-                Zero-Surroundings Morphing Pill &amp; Gemini Neural Voices
+                {t('archCard1Title')}
               </h3>
 
               <p className="mt-2.5 text-sm leading-relaxed text-[#475467] dark:text-[#B4B4BC] max-w-2xl">
-                Test the signature Rabbit AI V3.0 input surface and tap any neural voice below for live inline Speaker read-aloud.
+                {t('archCard1Desc')}
               </p>
             </div>
 
@@ -122,8 +124,8 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
                     value={promptText}
                     onFocus={() => setIsExpanded(true)}
                     onChange={(e) => setPromptText(e.target.value)}
-                    placeholder="Ask Rabbit AI..."
-                    aria-label="Ask Rabbit AI interactive preview input"
+                    placeholder={t('askRabbitPlaceholder')}
+                    aria-label={t('askRabbitPlaceholder')}
                     className="w-full bg-transparent text-sm text-[#0E1116] placeholder:text-[#667085] dark:text-[#F5F5F7] dark:placeholder:text-[#7C7C85] focus:outline-none"
                   />
 
@@ -148,7 +150,7 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
                   className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full border border-black/15 dark:border-white/15 px-3 py-1.5 text-xs font-medium text-[#0E1116] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
-                  <span>{speakingVoice ? 'Speaking...' : 'Read Aloud'}</span>
+                  <span>{speakingVoice ? t('speaking') : t('readAloud')}</span>
                 </button>
               </div>
 
@@ -181,13 +183,13 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
           <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div>
               <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
-                02. True OLED &amp; Light Mist Calibration
+                {t('archCard2Sub')}
               </p>
               <h3 className="mt-3 font-display text-xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
-                Zero Blue-Tinted Dark Surfaces
+                {t('archCard2Title')}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-[#475467] dark:text-[#B4B4BC]">
-                Dark mode locks the canvas to pure #000000 while frosted cards float in neutral #131314 charcoal at 72% opacity with 22px backdrop blur and 150% saturation.
+                {t('archCard2Desc')}
               </p>
             </div>
 
@@ -212,13 +214,13 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
           <LiquidGlassCard className="rounded-[24px] sm:rounded-[26px] p-5 sm:p-8 h-full flex flex-col justify-between">
             <div>
               <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
-                03. Prismatic Edge Optics
+                {t('archCard3Sub')}
               </p>
               <h3 className="mt-3 font-display text-xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
-                Pointer-Reactive Glass Rim
+                {t('archCard3Title')}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-[#475467] dark:text-[#B4B4BC]">
-                Move across any Liquid Glass surface to bend subtle iridescent light along its 1px hairline border—keeping interior typography crisp and unobstructed.
+                {t('archCard3Desc')}
               </p>
             </div>
 
@@ -233,13 +235,13 @@ export const ArchitectureBento: React.FC<ArchitectureBentoProps> = ({ activeCate
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               <div>
                 <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
-                  04. Spring Motion &amp; Keyless Navigation
+                  {t('archCard4Sub')}
                 </p>
                 <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
-                  Built for Fluid 120Hz Displays &amp; Legacy Devices Alike
+                  {t('archCard4Title')}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#475467] dark:text-[#B4B4BC]">
-                  From Android 6.0 handsets to flagship Android 17 hardware and desktop browsers, ZynxOS coordinates blur-to-sharp reveals using GPU-composited transforms and opacity.
+                  {t('archCard4Desc')}
                 </p>
               </div>
 

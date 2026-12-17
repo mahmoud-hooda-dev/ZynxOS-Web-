@@ -59,6 +59,30 @@ interface ChatHistoryTurn {
   text: string;
 }
 
+function extractJsonObject(text: string): Record<string, string> | null {
+  const cleaned = text
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(cleaned.slice(start, end + 1)) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === 'string' && v.trim()) {
+        out[k] = v;
+      }
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
@@ -74,6 +98,10 @@ async function startServer() {
 
     const rawMessage = req.body?.message;
     const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+    const languageCode =
+      typeof req.body?.languageCode === 'string' ? req.body.languageCode.trim().slice(0, 24) : 'en';
+    const languageName =
+      typeof req.body?.languageName === 'string' ? req.body.languageName.trim().slice(0, 80) : 'English';
 
     if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
       return res.status(400).json({ error: 'Please enter a message for Zynx AI.' });
@@ -113,6 +141,11 @@ async function startServer() {
         content: [{ type: 'text' as const, text: turn.text }],
       }));
 
+      const languageDirective =
+        languageCode && languageCode !== 'en'
+          ? `\n\nACTIVE INTERFACE LANGUAGE: The user currently has the website set to ${languageName} (${languageCode}). Always respond in ${languageName} unless they explicitly write in another language, while keeping [[NAV:...]] tags exact and untranslated.`
+          : '';
+
       const stream = await ai.interactions.create({
         model: 'gemini-3.5-flash-lite',
         input: [
@@ -122,7 +155,7 @@ async function startServer() {
             content: [{ type: 'text', text: cleanMessage }],
           },
         ],
-        system_instruction: ZYNX_AI_SYSTEM_INSTRUCTION,
+        system_instruction: `${ZYNX_AI_SYSTEM_INSTRUCTION}${languageDirective}`,
         generation_config: { thinking_level: 'minimal' },
         stream: true,
         store: false,
@@ -152,6 +185,87 @@ async function startServer() {
         })}\n\n`
       );
       res.end();
+    }
+  });
+
+  app.post('/api/translate', async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(503).json({ error: 'Translation service key is not configured.' });
+    }
+
+    const targetCode =
+      typeof req.body?.targetCode === 'string' ? req.body.targetCode.trim().slice(0, 24) : '';
+    const targetName =
+      typeof req.body?.targetName === 'string' ? req.body.targetName.trim().slice(0, 80) : '';
+    const strings =
+      req.body?.strings && typeof req.body.strings === 'object' && !Array.isArray(req.body.strings)
+        ? (req.body.strings as Record<string, unknown>)
+        : null;
+
+    if (!targetCode || !targetName || !strings) {
+      return res.status(400).json({ error: 'Missing targetCode, targetName, or strings payload.' });
+    }
+
+    const sanitizedEntries: Record<string, string> = {};
+    for (const [k, v] of Object.entries(strings)) {
+      if (typeof v === 'string' && v.length <= 500) {
+        sanitizedEntries[k] = v;
+      }
+    }
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+
+      const stream = await ai.interactions.create({
+        model: 'gemini-3.5-flash-lite',
+        input: [
+          {
+            type: 'user_input',
+            content: [
+              {
+                type: 'text',
+                text: `Translate all values in this JSON object from English to ${targetName} (language code: "${targetCode}").
+Rules:
+- Return ONLY a valid raw JSON object with the exact same keys and translated string values.
+- Keep brand & technical terms unchanged where appropriate: ZynxOS, Rabbit AI, Zynx AI, APK, OTA, SHA-256, Liquid Glass, OLED, Aoede, Zephyr, Puck, Charon, #000000, #131314, #ECEEF2.
+- Keep strings concise so buttons and pills fit neatly.
+
+JSON:
+${JSON.stringify(sanitizedEntries)}`,
+              },
+            ],
+          },
+        ],
+        generation_config: { thinking_level: 'minimal' },
+        stream: true,
+        store: false,
+      });
+
+      let outputText = '';
+      for await (const event of stream) {
+        if (
+          event.event_type === 'step.delta' &&
+          event.delta.type === 'text' &&
+          event.delta.text
+        ) {
+          outputText += event.delta.text;
+        }
+      }
+
+      const translations = extractJsonObject(outputText);
+      if (!translations) {
+        return res.status(502).json({ error: 'Failed to parse translated JSON payload.' });
+      }
+
+      return res.json({ translations });
+    } catch (error) {
+      const errMsg = error instanceof Error ? error.message : String(error);
+      console.error('Translation error:', errMsg);
+      return res.status(500).json({ error: 'Translation failed.' });
     }
   });
 

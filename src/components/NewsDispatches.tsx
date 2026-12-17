@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react';
 import { CategoryFilter, SYSTEM_NEWS, SystemNewsDispatch } from '../data/ecosystem';
+import { useI18n } from '../i18n/translations';
 import { LiquidGlassCard } from './LiquidGlassCard';
 import { ScrollReveal } from './ScrollReveal';
 import { ZynxLogoEmblem } from './ZynxLogoEmblem';
@@ -14,6 +15,7 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
   activeCategory,
   onSelectArticle,
 }) => {
+  const { t } = useI18n();
   if (activeCategory !== 'All' && activeCategory !== 'System News') {
     return null;
   }
@@ -23,10 +25,10 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
       <ScrollReveal>
         <div className="border-b border-black/8 dark:border-white/9 pb-6 sm:pb-8">
           <p className="text-xs font-medium text-[#667085] dark:text-[#8E8E98]">
-            Official Bulletins · ZynxOS Engineering
+            {t('newsEyebrow')}
           </p>
           <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#0E1116] dark:text-[#F5F5F7]">
-            System News &amp; Dispatches
+            {t('newsTitle')}
           </h2>
         </div>
       </ScrollReveal>
@@ -50,14 +52,14 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
                           {article.authorSignature}
                         </p>
                         <p className="text-xs text-[#667085] dark:text-[#8E8E98]">
-                          {article.publishedAt} <span aria-hidden="true">·</span> Official Release Bulletin
+                          {article.publishedAt} <span aria-hidden="true">·</span> {t('officialBulletin')}
                         </p>
                       </div>
                     </div>
 
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-gradient-to-r from-emerald-500/18 to-cyan-500/18 px-3.5 py-1 text-xs font-semibold text-emerald-700 dark:text-cyan-200 whitespace-nowrap shrink-0">
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>Verified by Owner</span>
+                      <span>{t('verifiedByOwner')}</span>
                       <Check className="h-3 w-3 stroke-[2.75]" />
                     </span>
                   </div>
@@ -85,7 +87,7 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
                       onClick={() => onSelectArticle(article)}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E1116] hover:opacity-75 dark:text-[#F5F5F7] transition-opacity cursor-pointer"
                     >
-                      <span>Open Full Dispatch</span>
+                      <span>{t('openFullDispatch')}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -121,7 +123,7 @@ export const NewsDispatches: React.FC<NewsDispatchesProps> = ({
                     onClick={() => onSelectArticle(article)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E1116] hover:opacity-75 dark:text-[#F5F5F7] transition-opacity cursor-pointer"
                   >
-                    <span>Read Dispatch</span>
+                    <span>{t('readDispatch')}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
