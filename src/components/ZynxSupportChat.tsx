@@ -125,14 +125,17 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
         },
       ],
       {
-        duration: 380,
+        duration: 360,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'both',
+        fill: 'forwards',
       }
     );
 
     anim.onfinish = () => {
-      inputRef.current?.focus();
+      if (!isClosingRef.current) {
+        anim.cancel();
+        inputRef.current?.focus();
+      }
     };
   }, [originRect]);
 
@@ -234,18 +237,30 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
 
       const contentType = response.headers.get('content-type') || '';
 
-      if (!response.ok || contentType.includes('application/json')) {
-        const data = (await response.json()) as { reply?: string; error?: string };
+      if (!response.ok || !contentType.includes('text/event-stream')) {
+        const rawText = await response.text();
+        let parsedError = '';
+        try {
+          const parsed = JSON.parse(rawText) as { reply?: string; error?: string };
+          parsedError = parsed.error || parsed.reply || '';
+        } catch {
+          parsedError = '';
+        }
+
+        const fallbackError =
+          response.status === 404 || response.status === 405
+            ? 'Zynx AI backend route (/api/zynx-ai) is unreachable on this host (HTTP ' +
+              response.status +
+              '). Redeploy with the /api/zynx-ai serverless route and GEMINI_API_KEY configured.'
+            : 'Zynx AI returned HTTP ' + response.status + '. Please verify GEMINI_API_KEY is configured and try again.';
+
         setMessages((prev) => [
           ...prev,
           {
             id: assistantMsgId,
             role: 'assistant',
-            text:
-              data.error ||
-              data.reply ||
-              'Zynx AI could not complete that request right now.',
-            isError: !response.ok || Boolean(data.error),
+            text: parsedError || fallbackError,
+            isError: true,
           },
         ]);
         setIsSending(false);
@@ -393,7 +408,7 @@ export const ZynxSupportChat: React.FC<ZynxSupportChatProps> = ({
       ref={boxRef}
       role="dialog"
       aria-label="Zynx AI Customer Support"
-      className="liquid-glass-elevated mt-2.5 sm:mt-3 ml-auto w-full max-w-[430px] max-h-[calc(100dvh-96px)] flex flex-col overflow-hidden rounded-[22px] sm:rounded-[26px] shadow-[0_24px_68px_rgba(0,0,0,0.34)] dark:shadow-[0_28px_78px_rgba(0,0,0,0.88)] pointer-events-auto"
+      className="zynx-chat-glass mt-2.5 sm:mt-3 ml-auto w-full max-w-[430px] max-h-[calc(100dvh-96px)] flex flex-col overflow-hidden rounded-[22px] sm:rounded-[26px] pointer-events-auto"
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-black/8 dark:border-white/10 px-4 sm:px-5 py-3 sm:py-3.5 shrink-0">

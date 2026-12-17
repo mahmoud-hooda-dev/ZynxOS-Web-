@@ -3,14 +3,17 @@ import {
   browserLocalPersistence,
   createUserWithEmailAndPassword,
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   OAuthProvider,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
+  type AuthProvider,
   type User,
 } from 'firebase/auth';
 import {
@@ -142,21 +145,63 @@ const appleProvider = new OAuthProvider('apple.com');
 appleProvider.addScope('email');
 appleProvider.addScope('name');
 
+async function safeSyncUserProfile(user: User) {
+  try {
+    await syncUserProfile(user);
+  } catch (err) {
+    console.warn('Non-fatal profile sync warning:', err);
+  }
+}
+
+export async function completeRedirectSignIn() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) {
+      await safeSyncUserProfile(result.user);
+    }
+  } catch {
+    // Ignore redirect probe errors when not returning from an auth redirect
+  }
+}
+
+async function signInWithProviderSmart(provider: AuthProvider) {
+  try {
+    const result = await signInWithPopup(auth, provider);
+    await safeSyncUserProfile(result.user);
+    return result.user;
+  } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code?: unknown }).code || '')
+        : '';
+
+    const isEmbeddedIframe =
+      typeof window !== 'undefined' && window.self !== window.top;
+
+    // Outside iframes (e.g. direct Vercel / mobile browser), fall back to redirect if popup is blocked
+    if (
+      !isEmbeddedIframe &&
+      (code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment')
+    ) {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
+}
+
 export async function signInWithGooglePopup() {
-  const result = await signInWithPopup(auth, googleProvider);
-  await syncUserProfile(result.user);
-  return result.user;
+  return signInWithProviderSmart(googleProvider);
 }
 
 export async function signInWithApplePopup() {
-  const result = await signInWithPopup(auth, appleProvider);
-  await syncUserProfile(result.user);
-  return result.user;
+  return signInWithProviderSmart(appleProvider);
 }
 
 export async function signInWithEmail(email: string, password: string) {
   const result = await signInWithEmailAndPassword(auth, email.trim(), password);
-  await syncUserProfile(result.user);
+  await safeSyncUserProfile(result.user);
   return result.user;
 }
 
@@ -170,7 +215,7 @@ export async function createAccountWithEmail(
   if (cleanName) {
     await updateProfile(result.user, { displayName: cleanName });
   }
-  await syncUserProfile(result.user);
+  await safeSyncUserProfile(result.user);
   return result.user;
 }
 

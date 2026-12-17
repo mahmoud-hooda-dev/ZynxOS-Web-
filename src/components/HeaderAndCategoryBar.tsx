@@ -217,9 +217,6 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
     isPressed: false,
     startX: 0,
     startY: 0,
-    sheenX: 25,
-    sheenY: 0,
-    prismAngle: 118,
     rafId: 0,
     lastFrame: 0,
     prevStep: 0,
@@ -229,6 +226,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
     const s = springRef.current;
     if (s.rafId || motionProfile.reducedMotion) return;
     s.prevStep = performance.now();
+    pillRef.current?.setAttribute('data-spring-active', 'true');
 
     const step = (now: number) => {
       if (now - s.lastFrame >= motionProfile.minFrameIntervalMs * 0.9) {
@@ -260,9 +258,6 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
           el.style.setProperty('--pill-ty', `${s.ty.toFixed(2)}px`);
           el.style.setProperty('--pill-scale-x', s.sx.toFixed(4));
           el.style.setProperty('--pill-scale-y', s.sy.toFixed(4));
-          el.style.setProperty('--pill-sheen-pos', `${s.sheenX.toFixed(1)}%`);
-          el.style.setProperty('--pill-sheen-y', `${s.sheenY.toFixed(1)}%`);
-          el.style.setProperty('--pill-prism-angle', `${s.prismAngle.toFixed(1)}deg`);
         }
       }
 
@@ -289,10 +284,11 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
         s.vsx = 0;
         s.vsy = 0;
         if (pillRef.current) {
-          pillRef.current.style.setProperty('--pill-tx', `${s.tx.toFixed(2)}px`);
-          pillRef.current.style.setProperty('--pill-ty', `${s.ty.toFixed(2)}px`);
-          pillRef.current.style.setProperty('--pill-scale-x', s.sx.toFixed(4));
-          pillRef.current.style.setProperty('--pill-scale-y', s.sy.toFixed(4));
+          pillRef.current.removeAttribute('data-spring-active');
+          pillRef.current.style.removeProperty('--pill-tx');
+          pillRef.current.style.removeProperty('--pill-ty');
+          pillRef.current.style.removeProperty('--pill-scale-x');
+          pillRef.current.style.removeProperty('--pill-scale-y');
         }
         s.rafId = 0;
       }
@@ -322,7 +318,7 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, [measureIndicator]);
 
-  // Scroll velocity feeds into the pill spring
+  // Subtle vertical spring impulse on scroll without moving sheen lines
   useEffect(() => {
     if (motionProfile.reducedMotion) return;
     let lastScrollY = window.scrollY;
@@ -334,13 +330,11 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
       lastScrollY = scrollY;
 
       const s = springRef.current;
-      const normVel = Math.max(-1, Math.min(1, delta / 40));
-      s.prismAngle = 118 + ((scrollY * 0.14) % 360);
+      const normVel = Math.max(-1, Math.min(1, delta / 45));
       if (!s.isPressed) {
-        s.sheenX = 22 + ((scrollY * 0.09) % 62);
-        s.targetTy = normVel * -4.2;
-        s.targetSx = 1 + Math.abs(normVel) * 0.022;
-        s.targetSy = 1 - Math.abs(normVel) * 0.015;
+        s.targetTy = normVel * -3.5;
+        s.targetSx = 1 + Math.abs(normVel) * 0.018;
+        s.targetSy = 1 - Math.abs(normVel) * 0.012;
       }
       kickSpringLoop();
 
@@ -372,36 +366,24 @@ export const StickyCategoryBar: React.FC<StickyCategoryBarProps> = ({
 
   const handlePillPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = springRef.current;
-    const rect = pillRef.current?.getBoundingClientRect();
     s.isPressed = true;
     s.startX = e.clientX;
     s.startY = e.clientY;
     // Tactile squish + elastic widen
     s.targetSx = 1.028;
     s.targetSy = 0.945;
-    if (rect) {
-      s.sheenX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-      s.sheenY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-    }
     kickSpringLoop();
   };
 
   const handlePillPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = springRef.current;
-    const rect = pillRef.current?.getBoundingClientRect();
-    if (rect) {
-      s.sheenX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-      s.sheenY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-      s.prismAngle = 100 + s.sheenX * 1.4;
-    }
-    if (s.isPressed) {
-      const dx = e.clientX - s.startX;
-      const dy = e.clientY - s.startY;
-      s.targetTx = Math.max(-14, Math.min(14, dx * 0.22));
-      s.targetTy = Math.max(-10, Math.min(10, dy * 0.24));
-      s.targetSx = 1.032 + Math.min(0.025, Math.abs(dx) * 0.0006);
-      s.targetSy = 0.945;
-    }
+    if (!s.isPressed) return;
+    const dx = e.clientX - s.startX;
+    const dy = e.clientY - s.startY;
+    s.targetTx = Math.max(-14, Math.min(14, dx * 0.22));
+    s.targetTy = Math.max(-10, Math.min(10, dy * 0.24));
+    s.targetSx = 1.032 + Math.min(0.025, Math.abs(dx) * 0.0006);
+    s.targetSy = 0.945;
     kickSpringLoop();
   };
 

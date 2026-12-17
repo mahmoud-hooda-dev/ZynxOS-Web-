@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Mail, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Copy, ExternalLink, Mail, X } from 'lucide-react';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {
   createAccountWithEmail,
   requestPasswordReset,
@@ -13,39 +14,62 @@ interface AuthModalProps {
   onClose: () => void;
 }
 
-function formatAuthError(err: unknown): string {
+interface FormattedAuthError {
+  message: string;
+  actionType?: 'unauthorized-domain' | 'provider-disabled';
+}
+
+function formatAuthError(err: unknown): FormattedAuthError {
   if (!(err instanceof Error)) {
-    return 'Authentication could not be completed. Please try again.';
+    return { message: 'Authentication could not be completed. Please try again.' };
   }
   const msg = err.message;
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+
   if (msg.includes('auth/popup-closed-by-user')) {
-    return 'Sign-in window was closed before completing.';
+    return { message: 'Sign-in window was closed before completing.' };
+  }
+  if (msg.includes('auth/cancelled-popup-request')) {
+    return { message: 'Only one sign-in window can be open at a time. Please try again.' };
   }
   if (msg.includes('auth/popup-blocked')) {
-    return 'Popup was blocked by your browser. Please allow popups for this site and try again.';
+    return {
+      message:
+        'Popup was blocked by your browser. Please allow popups for this site and try again.',
+    };
   }
   if (msg.includes('auth/operation-not-allowed')) {
-    return 'This sign-in provider is not yet enabled in Firebase Console (Authentication → Sign-in method). Enable it there to activate this provider.';
+    return {
+      message:
+        'This sign-in provider is not yet enabled in Firebase Console (Authentication → Sign-in method). Enable it there to activate it.',
+      actionType: 'provider-disabled',
+    };
   }
   if (msg.includes('auth/unauthorized-domain')) {
-    return 'This preview domain is not authorized in Firebase Console → Authentication → Settings → Authorized domains.';
+    return {
+      message: `Domain "${host}" is not authorized in Firebase Console → Authentication → Settings → Authorized domains.`,
+      actionType: 'unauthorized-domain',
+    };
   }
   if (msg.includes('auth/invalid-credential') || msg.includes('auth/wrong-password')) {
-    return 'Invalid email or password. Double-check your credentials or reset your password.';
+    return {
+      message:
+        'Invalid email or password. Double-check your credentials or reset your password.',
+    };
   }
   if (msg.includes('auth/user-not-found')) {
-    return 'No ZynxOS account was found for that email address.';
+    return { message: 'No ZynxOS account was found for that email address.' };
   }
   if (msg.includes('auth/email-already-in-use')) {
-    return 'An account already exists with this email. Try signing in instead.';
+    return { message: 'An account already exists with this email. Try signing in instead.' };
   }
   if (msg.includes('auth/weak-password')) {
-    return 'Please choose a stronger password (at least 6 characters).';
+    return { message: 'Please choose a stronger password (at least 6 characters).' };
   }
   if (msg.includes('auth/invalid-email')) {
-    return 'Please enter a valid email address.';
+    return { message: 'Please enter a valid email address.' };
   }
-  return msg;
+  return { message: msg };
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
@@ -57,8 +81,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
   const [loadingProvider, setLoadingProvider] = useState<
     null | 'google' | 'apple' | 'email' | 'reset'
   >(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<FormattedAuthError | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -69,28 +94,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
   }, [onClose]);
 
   const handleGoogle = async () => {
-    setErrorMsg(null);
+    setErrorState(null);
     setInfoMsg(null);
     setLoadingProvider('google');
     try {
-      await signInWithGooglePopup();
-      onClose();
+      const signedUser = await signInWithGooglePopup();
+      if (signedUser) onClose();
     } catch (err) {
-      setErrorMsg(formatAuthError(err));
+      setErrorState(formatAuthError(err));
     } finally {
       setLoadingProvider(null);
     }
   };
 
   const handleApple = async () => {
-    setErrorMsg(null);
+    setErrorState(null);
     setInfoMsg(null);
     setLoadingProvider('apple');
     try {
-      await signInWithApplePopup();
-      onClose();
+      const signedUser = await signInWithApplePopup();
+      if (signedUser) onClose();
     } catch (err) {
-      setErrorMsg(formatAuthError(err));
+      setErrorState(formatAuthError(err));
     } finally {
       setLoadingProvider(null);
     }
@@ -98,11 +123,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
+    setErrorState(null);
     setInfoMsg(null);
 
     if (!email.trim() || !password) {
-      setErrorMsg('Please enter both your email address and password.');
+      setErrorState({
+        message: 'Please enter both your email address and password.',
+      });
       return;
     }
 
@@ -115,17 +142,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
       }
       onClose();
     } catch (err) {
-      setErrorMsg(formatAuthError(err));
+      setErrorState(formatAuthError(err));
     } finally {
       setLoadingProvider(null);
     }
   };
 
   const handleResetPassword = async () => {
-    setErrorMsg(null);
+    setErrorState(null);
     setInfoMsg(null);
     if (!email.trim()) {
-      setErrorMsg('Enter your email address above first so we can send a reset link.');
+      setErrorState({
+        message: 'Enter your email address above first so we can send a reset link.',
+      });
       return;
     }
     setLoadingProvider('reset');
@@ -133,7 +162,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
       await requestPasswordReset(email);
       setInfoMsg('Password reset instructions sent if an account exists for that email.');
     } catch (err) {
-      setErrorMsg(formatAuthError(err));
+      setErrorState(formatAuthError(err));
     } finally {
       setLoadingProvider(null);
     }
@@ -180,7 +209,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
             type="button"
             onClick={() => {
               setMode('signin');
-              setErrorMsg(null);
+              setErrorState(null);
               setInfoMsg(null);
             }}
             className={`rounded-full py-2 text-xs font-semibold transition-all duration-200 cursor-pointer ${
@@ -195,7 +224,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
             type="button"
             onClick={() => {
               setMode('signup');
-              setErrorMsg(null);
+              setErrorState(null);
               setInfoMsg(null);
             }}
             className={`rounded-full py-2 text-xs font-semibold transition-all duration-200 cursor-pointer ${
@@ -259,7 +288,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
             type="button"
             onClick={() => {
               setShowEmailForm((prev) => !prev);
-              setErrorMsg(null);
+              setErrorState(null);
             }}
             className="liquid-glass w-full flex items-center justify-center gap-2.5 rounded-full px-5 py-3 text-sm font-semibold text-[#0E1116] hover:border-black/25 active:scale-[0.99] dark:text-[#F5F5F7] dark:hover:border-white/25 transition-all duration-200 cursor-pointer"
           >
@@ -363,12 +392,56 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose }) => {
           </form>
         )}
 
-        {errorMsg && (
+        {errorState && (
           <div
             role="alert"
-            className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200"
+            className="mt-4 space-y-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200"
           >
-            {errorMsg}
+            <p>{errorState.message}</p>
+
+            {errorState.actionType === 'unauthorized-domain' && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(window.location.hostname);
+                      setCopiedDomain(true);
+                      setTimeout(() => setCopiedDomain(false), 1800);
+                    } catch {
+                      // Ignore clipboard denial
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 px-2.5 py-1 text-[11px] font-semibold hover:bg-amber-500/15 cursor-pointer"
+                >
+                  {copiedDomain ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  <span>{copiedDomain ? 'Domain Copied' : `Copy ${window.location.hostname}`}</span>
+                </button>
+                <a
+                  href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold hover:bg-amber-500/30"
+                >
+                  <span>Authorize in Firebase</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            )}
+
+            {errorState.actionType === 'provider-disabled' && (
+              <div className="pt-1">
+                <a
+                  href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold hover:bg-amber-500/30"
+                >
+                  <span>Enable Provider in Firebase Console</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            )}
           </div>
         )}
 

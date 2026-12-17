@@ -25,7 +25,12 @@ import {
   ReleaseLedgerEntry,
   SystemNewsDispatch,
 } from './data/ecosystem';
-import { auth, signOutAccount, testFirestoreConnection } from './firebase';
+import {
+  auth,
+  completeRedirectSignIn,
+  signOutAccount,
+  testFirestoreConnection,
+} from './firebase';
 import {
   detectScreenRefreshCap,
   DisplayMotionProfile,
@@ -42,7 +47,6 @@ export default function App() {
   const [motionProfile, setMotionProfile] = useState<DisplayMotionProfile>(() =>
     getInitialMotionProfile()
   );
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('All');
 
   const [authReady, setAuthReady] = useState(false);
@@ -74,49 +78,16 @@ export default function App() {
     window.localStorage.setItem('zynxos-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
-  // Firebase Auth state & startup connection check
+  // Firebase Auth state, redirect completion, & startup connection check
   useEffect(() => {
     void testFirestoreConnection();
+    void completeRedirectSignIn();
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setAuthReady(true);
     });
     return unsubscribe;
   }, []);
-
-  // Zero-rerender 120 FPS top scroll-progress bar driven via DOM ref
-  useEffect(() => {
-    let rafId = 0;
-    let lastDraw = 0;
-
-    const updateProgress = (now: number) => {
-      if (now - lastDraw >= motionProfile.minFrameIntervalMs * 0.92) {
-        lastDraw = now;
-        const doc = document.documentElement;
-        const maxScroll = doc.scrollHeight - window.innerHeight;
-        const pct = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-        if (progressBarRef.current) {
-          progressBarRef.current.style.transform = `scale3d(${pct.toFixed(4)}, 1, 1)`;
-        }
-      }
-      rafId = 0;
-    };
-
-    const schedule = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(updateProgress);
-      }
-    };
-
-    schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [motionProfile]);
 
   const scrollToSection = useCallback((sectionId: string, block: ScrollLogicalPosition = 'start') => {
     const el = document.getElementById(sectionId);
@@ -200,22 +171,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#ECEEF2] text-[#0E1116] dark:bg-[#000000] dark:text-[#F5F5F7] transition-colors duration-300">
-      {/* Razor-thin top iridescent scroll-progress bar (zero React re-renders) */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none bg-transparent"
-      >
-        <div
-          ref={progressBarRef}
-          style={{
-            transform: 'scale3d(0, 1, 1)',
-            transformOrigin: 'left center',
-            willChange: 'transform',
-          }}
-          className="h-full w-full scroll-progress-prism"
-        />
-      </div>
-
       {/* 3-Zone Top Bar */}
       <TopNavigation
         user={currentUser}
