@@ -18,7 +18,7 @@ Keep replies concise, clear, friendly, and fast (2-4 short sentences unless deta
 
 Website Map & Info:
 - Apps (Category "Apps"):
-  1) Rabbit AI — Android App (V3.0, Build #3042, Verified + Beta): Android 6.0–17, 42.8 MB APK (RabbitAI-v3.0-zynxos-universal.apk). Features pure OLED Liquid Glass UI, morphing "Ask Rabbit AI..." pill, Gemini neural voices (Aoede, Zephyr, Puck, Charon) with inline Speaker read-aloud, unlimited $0 AI image generation, "Hey Rabbit" wake phrase, keyless Smart Route + Satellite/3D maps.
+  1) Rabbit AI — Android App (V3.0, Build #3042, Verified + Beta): Android 6.0–17, 42.8 MB APK (Rabbit-AI.apk via "Download APK" or "Update Now"). Features pure OLED Liquid Glass UI, morphing "Ask Rabbit AI..." pill, Gemini neural voices (Aoede, Zephyr, Puck, Charon) with inline Speaker read-aloud, unlimited $0 AI image generation, "Hey Rabbit" wake phrase, keyless Smart Route + Satellite/3D maps.
   2) Rabbit AI — Cross-Device Web App / PWA (V1.0.0, Build #1008, Verified + Beta): iOS Safari (Share -> Add to Home Screen), Android Chrome, Windows, macOS, Linux.
   3) ZynxOS Glass Dock & Launcher (V3.0.1 APK, Android 8.0–17, 18.4 MB, Unofficial).
   4) ZynxOS Notes & Encrypted Vault (V1.8.0 APK & Web, Android 8.0–17, 14.6 MB, Unofficial).

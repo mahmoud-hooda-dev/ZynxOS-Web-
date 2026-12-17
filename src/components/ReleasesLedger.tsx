@@ -182,14 +182,25 @@ export const ReleasesLedger: React.FC<ReleasesLedgerProps> = ({
                             <span>Notes</span>
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => onDownloadApk(matchedApp, entry)}
-                            className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
-                          >
-                            <Download className="h-3 w-3" />
-                            <span>APK</span>
-                          </button>
+                          {entry.id === 'rel-rabbit-30' ? (
+                            <a
+                              href="/app-release.apk"
+                              download="Rabbit-AI.apk"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
+                            >
+                              <Download className="h-3 w-3" />
+                              <span>APK</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => onDownloadApk(matchedApp, entry)}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#0E1116] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
+                            >
+                              <Download className="h-3 w-3" />
+                              <span>APK</span>
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

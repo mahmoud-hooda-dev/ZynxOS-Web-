@@ -252,19 +252,30 @@ export const OtaCheckerModal: React.FC<OtaCheckerModalProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {!isUpToDate && selectedApp.hasApk && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onDownloadApk(selectedApp);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white dark:bg-[#F5F5F7] dark:text-black cursor-pointer"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Download {selectedApp.version} APK</span>
-                </button>
-              )}
+              {!isUpToDate &&
+                selectedApp.hasApk &&
+                (selectedApp.id === 'rabbit-ai-android' ? (
+                  <a
+                    href="/app-release.apk"
+                    download="Rabbit-AI.apk"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Update Now</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onDownloadApk(selectedApp);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-4 py-2 text-xs font-semibold text-white dark:bg-[#F5F5F7] dark:text-black cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download {selectedApp.version} APK</span>
+                  </button>
+                ))}
               <button
                 type="button"
                 onClick={() => {
@@ -360,17 +371,28 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
 
         {app.hasApk && (
           <div className="pt-2 flex justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onDownloadApk(app);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#F5F5F7] dark:text-black cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Download {app.version} APK</span>
-            </button>
+            {app.id === 'rabbit-ai-android' ? (
+              <a
+                href="/app-release.apk"
+                download="Rabbit-AI.apk"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download APK</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onDownloadApk(app);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1116] px-5 py-2.5 text-xs font-semibold text-white dark:bg-[#F5F5F7] dark:text-black cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download {app.version} APK</span>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -495,10 +517,25 @@ export const ApkDownloadModal: React.FC<ApkDownloadModalProps> = ({
           </p>
         </div>
 
+        {app.id === 'rabbit-ai-android' && (
+          <a
+            href="/app-release.apk"
+            download="Rabbit-AI.apk"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0E1116] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
+          >
+            <Download className="h-4 w-4" />
+            <span>Download APK (Rabbit-AI.apk)</span>
+          </a>
+        )}
+
         <button
           type="button"
           onClick={handleDownloadVerificationBundle}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0E1116] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white transition-colors cursor-pointer"
+          className={`w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+            app.id === 'rabbit-ai-android'
+              ? 'border border-black/15 dark:border-white/15 text-[#0E1116] hover:bg-black/5 dark:text-[#F5F5F7] dark:hover:bg-white/10'
+              : 'bg-[#0E1116] text-white hover:bg-[#1F242D] dark:bg-[#F5F5F7] dark:text-black dark:hover:bg-white'
+          }`}
         >
           <Download className="h-4 w-4" />
           <span>

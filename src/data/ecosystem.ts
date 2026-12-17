@@ -137,7 +137,7 @@ export const ECOSYSTEM_APPS: EcosystemApp[] = [
     releaseDate: 'Dec 14, 2026',
     sha256: 'e94b8c71d2f04a1b9c6e2f8015a3d74e90b1c2d3e4f5061728394a5b6c7d8e91',
     packageId: 'com.zynxos.rabbitai',
-    downloadFilename: 'RabbitAI-v3.0-zynxos-universal.apk',
+    downloadFilename: 'Rabbit-AI.apk',
     hasApk: true,
     hasOtaScan: true,
     summary:
@@ -425,7 +425,7 @@ export const RELEASE_LEDGER: ReleaseLedgerEntry[] = [
     channel: 'Stable',
     date: '2026-12-14',
     sha256: 'e94b8c71d2f04a1b9c6e2f8015a3d74e90b1c2d3e4f5061728394a5b6c7d8e91',
-    filename: 'RabbitAI-v3.0-zynxos-universal.apk',
+    filename: 'Rabbit-AI.apk',
   },
   {
     id: 'rel-launcher-301',
